@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOPITO - Sistema de Topografía</title>
+  <link rel="icon" type="image/x-icon" href="topito.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="Ir al Inicio">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="10" r="3" />
+          <path d="M12 2v3M12 15v7M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 10h3M19 10h3M7 22l5-7 5 7" />
+        </svg>
+      </div>
+      <div>
+        <h1>TOPITO</h1>
+        <span class="subtitle">Asistente de Topografía</span>
+      </div>
+    </div>
+
+    <nav class="breadcrumb" id="breadcrumb">
+      <!-- Renderizado dinámicamente -->
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VISTA 1: INICIO (CARPETAS) ==================== -->
+    <section id="view-home" class="view active">
+      <div class="section-header">
+        <div>
+          <h2>Mis Carpetas de Trabajo</h2>
+          <p class="muted">Organizá tus obras y proyectos topográficos en carpetas para guardar sus datos.</p>
+        </div>
+        <button class="btn btn-primary" id="btnToggleNewFolder">
+          <span>+ Nueva Carpeta</span>
+        </button>
+      </div>
+
+      <!-- Formulario crear carpeta -->
+      <form id="formNewFolder" class="card form-card hidden">
+        <h3>Crear nueva carpeta de trabajo</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="folderName">Nombre de la carpeta / Obra *</label>
+            <input type="text" id="folderName" placeholder="Ej: Loteo San Martín - Calle 4" required />
+          </div>
+          <div class="form-group">
+            <label for="folderDesc">Descripción / Ubicación (opcional)</label>
+            <input type="text" id="folderDesc" placeholder="Ej: Relevamiento de cordón cuneta" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelFolder">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Carpeta</button>
+        </div>
+      </form>
+
+      <!-- Lista de carpetas -->
+      <div id="foldersGrid" class="folders-grid">
+        <!-- Renderizado por JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: SUBMENÚ DE CARPETA ==================== -->
+    <section id="view-folder" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToHome">← Volver a Carpetas</button>
+          <h2 id="currentFolderTitle">Nombre de Carpeta</h2>
+          <p id="currentFolderDesc" class="muted"></p>
+        </div>
+      </div>
+
+      <h3 class="subsection-title">Seleccioná una tarea para realizar</h3>
+      <div class="tasks-grid">
+        <!-- Tarea 1: Cálculo de pendiente con cotas -->
+        <div class="task-card" id="taskSlopeCalc">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 20h18L21 6 3 20z" />
+              <path d="M9 15.5A6 6 0 0 1 11.5 19.5" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Cálculo de Pendiente con Cotas</h4>
+            <p>Calculá el desnivel (ΔZ), la pendiente porcentual (%), ángulo e inclinación entre dos puntos a partir de
+              Cota Inicial, Cota Final y Distancia Horizontal.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 2: Cálculo de Cota Final dada una Pendiente -->
+        <div class="task-card" id="taskFinalCotaCalc">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 17l6-6 4 4 8-8" />
+              <path d="M14 7h7v7" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Cálculo de Cota Final dada una Pendiente (%)</h4>
+            <p>Obtené la cota de proyecto (Z₂), el desnivel y la tabla de estacas a partir de una Cota Inicial (Z₁), la
+              pendiente deseada (%) y la distancia horizontal.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 3: Nivelación Geométrica (Libreta de Nivel) -->
+        <div class="task-card" id="taskGeoLeveling">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+              <line x1="9" y1="4" x2="9" y2="20" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Nivelación Geométrica (Libreta de Nivel)</h4>
+            <p>Planilla completa de nivelación con Punto Fijo (PF), Lectura Atrás (L+), Plano Visual (PV/HI), Lecturas
+              Intermedias, Puntos de Cambio (PC), control aritmético y PDF.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 4: Cálculo Inverso de Coordenadas -->
+        <div class="task-card" id="taskInverseCoord">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Cálculo Inverso de Coordenadas (N, E / X, Y)</h4>
+            <p>Calculá la distancia horizontal, el acimut (G° M' S"), el rumbo, las proyecciones (ΔN, ΔE) y el replanteo
+              entre dos puntos con coordenadas conocidas.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 5: Cálculo de Cotas, Pendientes y Paquete Estructural -->
+        <div class="task-card" id="taskStructuralPkg">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 12 12 17 22 12" />
+              <polyline points="2 17 12 22 22 17" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Cotas, Pendientes y Paquete Estructural</h4>
+            <p>Cargá los espesores de las capas del paquete estructural (Carpeta, Base, Sub-base, Subrasante) y calculá
+              la pendiente y todas las cotas de cada capa por progresiva.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 6: Perfiles Transversales (Terreno Natural, Proyecto y Paquete Estructural) -->
+        <div class="task-card" id="taskCrossSection">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 17l5-3 5 2 5-4 5 2" />
+              <path d="M2 12l10-4 10 4" />
+              <line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2,2" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Perfiles Transversales (Terreno, Proyecto y Paquete)</h4>
+            <p>Cargá las cotas medidas del terreno natural y las cotas de proyecto (con bombeo/peralte), aplicá las
+              capas del paquete estructural y obtené el gráfico transversal y todas las cotas.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 7: Calcular Cota entre 2 Cotas a cierta Distancia -->
+        <div class="task-card" id="taskInterpCota">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="18" x2="21" y2="6" />
+              <circle cx="3" cy="18" r="2.5" />
+              <circle cx="21" cy="6" r="2.5" />
+              <circle cx="11" cy="12.6" r="3" stroke="#38bdf8" />
+              <line x1="11" y1="12.6" x2="11" y2="20" stroke-dasharray="2,2" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Calcular Cota entre 2 Cotas a cierta Distancia</h4>
+            <p>Teniendo una Cota Inicial (Z₁), una Cota Final (Z₂) y la distancia total entre ambas, calculá exactamente
+              qué cota corresponde a cualquier distancia intermedia.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 8: Perfil Longitudinal (Traza completa con Guitarra Topográfica) -->
+        <div class="task-card" id="taskLongProfile">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="2 14 7 11 13 13 22 8" />
+              <polyline points="2 10 12 12 22 14" stroke="#38bdf8" />
+              <line x1="2" y1="19" x2="22" y2="19" />
+              <line x1="7" y1="17" x2="7" y2="21" />
+              <line x1="13" y1="17" x2="13" y2="21" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Perfil Longitudinal (Rasante, Terreno, Caño y Guitarra)</h4>
+            <p>Visualizá toda la calle de costado a lo largo de las progresivas (o importá tus 7 perfiles), con
+              pendientes tramo por tramo, tapadas, guitarra topográfica y plano PDF.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 9: Procesador de Puntos .TXT (P, N, E, Z, D + Paquete Estructural) -->
+        <div class="task-card" id="taskTxtPoints">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="13" y2="17" />
+              <circle cx="16.5" cy="17" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Puntos .TXT — Editor de Alturas y Paquete Estructural</h4>
+            <p>Cargá archivos .txt (Punto, Norte, Este, Altura Z, Descripción), editá alturas, aplicá el paquete
+              estructural y descargá un .txt distinto por cada capa manteniendo intactas las coordenadas.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 10: Taludes de Ruta y Sobreanchos (Terraplén / Desmonte) -->
+        <div class="task-card" id="taskTaludRuta">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 18 6 9 18 9 23 18" />
+              <line x1="1" y1="18" x2="23" y2="18" stroke-dasharray="2,2" />
+              <line x1="12" y1="5" x2="12" y2="20" stroke="#38bdf8" stroke-dasharray="2,2" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Taludes de Ruta y Sobreanchos (Terraplén / Desmonte)</h4>
+            <p>Calculá las cotas, distancias al pie de talud (chaflanes), sobreanchos de cada capa del paquete
+              estructural y estacas intermedias según la pendiente del talud (1:2, 1:3, %).</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+
+        <!-- Tarea 11: Cálculo de Cámaras y Caños (Colector Pluvial / Cloacal) -->
+        <div class="task-card" id="taskPipeLine">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="5" width="4" height="14" rx="1" />
+              <rect x="17" y="6" width="4" height="14" rx="1" />
+              <line x1="7" y1="13" x2="17" y2="14.5" stroke="#38bdf8" stroke-width="2.5" />
+              <line x1="7" y1="17" x2="17" y2="18.5" stroke="#f59e0b" stroke-width="2.5" />
+              <line x1="2" y1="5" x2="22" y2="6" stroke-dasharray="2,2" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Cálculo de Cámaras y Caños (Tapadas y Pendientes)</h4>
+            <p>Arrancá desde una cámara con caño Ø 1200 mm o Ø 450 mm y tapada inicial (desde TN o Asfalto), cargá
+              distancias y pendientes (%) entre cámaras y obtené cotas de lomo, solera y tapadas.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
+      </div>
+
+      <!-- Resumen de cálculos guardados en la carpeta -->
+      <div class="saved-section">
+        <div class="saved-header">
+          <h3>Registros guardados en esta carpeta</h3>
+          <div class="saved-header-actions">
+            <span id="folderRecordsCount" class="badge">0 registros</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportFolderCsv">
+              📥 Exportar CSV (Excel)
+            </button>
+          </div>
+        </div>
+        <div id="folderRecordsContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 3: CÁLCULO DE PENDIENTE ==================== -->
+    <section id="view-slope" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolder">← Volver al Submenú de la Carpeta</button>
+          <h2>Cálculo de Pendiente con Cotas</h2>
+          <p class="muted">Carpeta activa: <strong id="slopeFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <div class="calculator-layout">
+        <!-- Panel de entrada de datos -->
+        <div class="card">
+          <h3>Datos del Tramo</h3>
+          <form id="formSlopeCalc">
+            <div class="form-group">
+              <label for="pointLabel">Identificador / Tramo (opcional)</label>
+              <input type="text" id="pointLabel" placeholder="Ej: Estaca 1 a Estaca 2" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="cotaInicial">Cota Inicial (Z₁) [m] *</label>
+                <input type="number" id="cotaInicial" step="any" placeholder="Ej: 100.250" required />
+              </div>
+
+              <div class="form-group">
+                <label for="cotaFinal">Cota Final (Z₂) [m] *</label>
+                <input type="number" id="cotaFinal" step="any" placeholder="Ej: 101.850" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="distanciaHorizontal">Distancia Horizontal (Dₕ) [m] *</label>
+                <input type="number" id="distanciaHorizontal" step="any" min="0.001" placeholder="Ej: 50.00" required />
+              </div>
+
+              <div class="form-group">
+                <label for="intervaloEstacas">Intervalo de cálculo / Estacas [m] *</label>
+                <input type="number" id="intervaloEstacas" step="any" min="0.01" placeholder="Ej: 10.00" value="10"
+                  required />
+              </div>
+            </div>
+
+            <div id="calcError" class="alert-error hidden"></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnClearSlope">Limpiar</button>
+              <button type="submit" class="btn btn-primary">Calcular Todo</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel de resultados -->
+        <div class="card results-card" id="resultsPanel">
+          <div class="results-header">
+            <h3>Resultados del Cálculo</h3>
+            <span id="slopeDirectionBadge" class="direction-badge neutral">Sin calcular</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box highlight">
+              <span class="metric-label">Pendiente (%)</span>
+              <span class="metric-value" id="resPendientePct">—</span>
+            </div>
+            <div class="metric-box highlight">
+              <span class="metric-label">Desnivel Total (&Delta;Z)</span>
+              <span class="metric-value" id="resDesnivel">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label" id="labelPendienteIntervalo">Pendiente por Intervalo</span>
+              <span class="metric-value" id="resPendienteIntervalo">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Variación cada 1 metro</span>
+              <span class="metric-value" id="resPendienteMetro">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Ángulo (&alpha;)</span>
+              <span class="metric-value" id="resAngulo">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Distancia Inclinada</span>
+              <span class="metric-value" id="resDistInclinada">—</span>
+            </div>
+          </div>
+
+          <!-- Gráfico de perfil SVG -->
+          <div class="profile-preview">
+            <svg id="slopeSvg" viewBox="0 0 420 175" width="100%" height="175">
+              <!-- Se dibuja dinámicamente -->
+            </svg>
+          </div>
+
+          <div class="save-bar">
+            <button type="button" class="btn btn-success full-width" id="btnSaveCalculation" disabled>
+              💾 Guardar cálculo completo (Procedimiento + Cotas) en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de Procedimiento Paso a Paso y Cotas Calculadas -->
+      <div class="card procedure-card" id="procedureAndCotasCard">
+        <div class="saved-header">
+          <div>
+            <h3>Procedimiento Paso a Paso y Cotas Calculadas</h3>
+            <p class="muted">Desarrollo completo de las fórmulas aplicadas y tabla de cotas según los metros del
+              intervalo elegido (todo esto queda guardado en la carpeta).</p>
+          </div>
+        </div>
+
+        <div id="procedureStepsContainer" class="procedure-empty">
+          Realizá un cálculo arriba para ver todo el procedimiento matemático desarrollado y la tabla de cotas.
+        </div>
+
+        <!-- Consulta de cota a distancia puntual extra -->
+        <div class="interp-box" style="margin-top: 1.25rem;">
+          <h4>➕ Agregar / Consultar cota a una distancia puntual específica</h4>
+          <div class="interp-inline-form">
+            <div class="form-group">
+              <label for="distPuntual">Distancia desde el inicio (dₓ) [m]</label>
+              <input type="number" id="distPuntual" step="any" min="0" placeholder="Ej: 12.50" />
+            </div>
+            <button type="button" class="btn btn-primary" id="btnCalcPuntual" disabled>Calcular y Agregar Cota</button>
+          </div>
+          <div id="resPuntualBox" class="puntual-result hidden"></div>
+        </div>
+
+        <!-- Tabla de cotas por intervalo -->
+        <div id="progresivasTableContainer" class="hidden" style="margin-top: 1.25rem;"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportSlopeCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="slopeHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 4: CÁLCULO DE COTA FINAL DADA UNA PENDIENTE (%) ==================== -->
+    <section id="view-final-cota" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromFc">← Volver al Submenú de la Carpeta</button>
+          <h2>Cálculo de Cota Final dada una Pendiente (%)</h2>
+          <p class="muted">Carpeta activa: <strong id="fcFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <div class="calculator-layout">
+        <!-- Panel de entrada de datos -->
+        <div class="card">
+          <h3>Datos de Proyecto</h3>
+          <form id="formFinalCotaCalc">
+            <div class="form-group">
+              <label for="fcPointLabel">Identificador / Tramo (opcional)</label>
+              <input type="text" id="fcPointLabel" placeholder="Ej: Desagüe Pluvial - Tramo A" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="fcCotaInicial">Cota Inicial (Z₁) [m] *</label>
+                <input type="number" id="fcCotaInicial" step="any" placeholder="Ej: 100.500" required />
+              </div>
+
+              <div class="form-group">
+                <label for="fcSentidoPendiente">Sentido de la Pendiente *</label>
+                <select id="fcSentidoPendiente" class="select-input">
+                  <option value="up">▲ En Subida (+ Sube la cota)</option>
+                  <option value="down">▼ En Bajada (− Baja la cota)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="fcPendientePct">Valor de Pendiente (%) *</label>
+                <input type="number" id="fcPendientePct" step="any" placeholder="Ej: 1.50" required />
+              </div>
+
+              <div class="form-group">
+                <label for="fcDistanciaHorizontal">Distancia Horizontal (Dₕ) [m] *</label>
+                <input type="number" id="fcDistanciaHorizontal" step="any" min="0.001" placeholder="Ej: 50.00"
+                  required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fcIntervaloEstacas">Intervalo de cálculo / Estacas [m] *</label>
+              <input type="number" id="fcIntervaloEstacas" step="any" min="0.01" placeholder="Ej: 10.00" value="10"
+                required />
+            </div>
+
+            <div id="fcCalcError" class="alert-error hidden"></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnClearFinalCota">Limpiar</button>
+              <button type="submit" class="btn btn-primary">Calcular Cota Final y Tabla</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel de resultados -->
+        <div class="card results-card" id="fcResultsPanel">
+          <div class="results-header">
+            <h3>Resultados del Cálculo</h3>
+            <span id="fcDirectionBadge" class="direction-badge neutral">Sin calcular</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box highlight">
+              <span class="metric-label">Cota Final Calculada (Z₂)</span>
+              <span class="metric-value" id="resFcCotaFinal">—</span>
+            </div>
+            <div class="metric-box highlight">
+              <span class="metric-label">Desnivel Total (&Delta;Z)</span>
+              <span class="metric-value" id="resFcDesnivel">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label" id="labelFcPendienteIntervalo">Pendiente por Intervalo</span>
+              <span class="metric-value" id="resFcPendienteIntervalo">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Variación cada 1 metro</span>
+              <span class="metric-value" id="resFcPendienteMetro">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Pendiente Aplicada (%)</span>
+              <span class="metric-value" id="resFcPendientePct">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Ángulo (&alpha;) / Dist. Inclinada</span>
+              <span class="metric-value" id="resFcAnguloDist" style="font-size:1.05rem;">—</span>
+            </div>
+          </div>
+
+          <!-- Gráfico de perfil SVG -->
+          <div class="profile-preview">
+            <svg id="fcSlopeSvg" viewBox="0 0 420 175" width="100%" height="175">
+              <!-- Se dibuja dinámicamente -->
+            </svg>
+          </div>
+
+          <div class="save-bar">
+            <button type="button" class="btn btn-success full-width" id="btnSaveFinalCota" disabled>
+              💾 Guardar cálculo completo (Procedimiento + Cotas) en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de Procedimiento Paso a Paso y Cotas Calculadas -->
+      <div class="card procedure-card">
+        <div class="saved-header">
+          <div>
+            <h3>Procedimiento Paso a Paso y Cotas Calculadas</h3>
+            <p class="muted">Desarrollo completo de cómo se obtuvo la Cota Final (Z₂) y las cotas intermedias según el
+              intervalo elegido.</p>
+          </div>
+        </div>
+
+        <div id="fcProcedureStepsContainer" class="procedure-empty">
+          Realizá un cálculo arriba para ver todo el procedimiento matemático desarrollado y la tabla de cotas.
+        </div>
+
+        <!-- Consulta de cota a distancia puntual extra -->
+        <div class="interp-box" style="margin-top: 1.25rem;">
+          <h4>➕ Agregar / Consultar cota a una distancia puntual específica</h4>
+          <div class="interp-inline-form">
+            <div class="form-group">
+              <label for="fcDistPuntual">Distancia desde el inicio (dₓ) [m]</label>
+              <input type="number" id="fcDistPuntual" step="any" min="0" placeholder="Ej: 15.00" />
+            </div>
+            <button type="button" class="btn btn-primary" id="btnFcCalcPuntual" disabled>Calcular y Agregar
+              Cota</button>
+          </div>
+          <div id="fcResPuntualBox" class="puntual-result hidden"></div>
+        </div>
+
+        <!-- Tabla de cotas por intervalo -->
+        <div id="fcProgresivasTableContainer" class="hidden" style="margin-top: 1.25rem;"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportFcCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="fcHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 5: NIVELACIÓN GEOMÉTRICA (LIBRETA DE NIVEL) ==================== -->
+    <section id="view-geo-leveling" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromGl">← Volver al Submenú de la Carpeta</button>
+          <h2>Nivelación Geométrica (Libreta de Nivel)</h2>
+          <p class="muted">Carpeta activa: <strong id="glFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <div class="calculator-layout">
+        <!-- Panel izquierdo: Arranque de libreta y carga de puntos -->
+        <div class="card">
+          <h3>1. Datos de Arranque (Punto Fijo Inicial)</h3>
+          <div class="form-group">
+            <label for="glLabel">Nombre / Tramo de la Nivelación</label>
+            <input type="text" id="glLabel" placeholder="Ej: Nivelación Compuesta Calle Belgrano" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="glPfName">Punto Fijo Inicial</label>
+              <input type="text" id="glPfName" value="PF-1" placeholder="Ej: PF-1" />
+            </div>
+            <div class="form-group">
+              <label for="glPfCota">Cota Punto Fijo (PF) [m] *</label>
+              <input type="number" id="glPfCota" step="any" value="100.000" placeholder="Ej: 100.000" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="glPfLectAtras">Lectura Atrás en PF (L+) [m] *</label>
+              <input type="number" id="glPfLectAtras" step="any" value="1.500" placeholder="Ej: 1.500" />
+            </div>
+            <div class="form-group">
+              <label for="glCotaCierreEsperada">Cota Cierre Esperada [m] (opcional)</label>
+              <input type="number" id="glCotaCierreEsperada" step="any" placeholder="Para control de cierre" />
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin: 1.1rem 0;" />
+
+          <h3>2. Agregar Visada / Punto a la Libreta</h3>
+          <form id="formAddGlPoint">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="glPointName">Nombre del Punto / Progresiva *</label>
+                <input type="text" id="glPointName" placeholder="Ej: Estaca 1 / PC-1" required />
+              </div>
+              <div class="form-group">
+                <label for="glPointType">Tipo de Punto *</label>
+                <select id="glPointType" class="select-input">
+                  <option value="PI">Punto Intermedio (PI / Radiación)</option>
+                  <option value="PC">Punto de Cambio (PC - Nueva Estación)</option>
+                  <option value="PF_FIN">Punto Final / Cierre (Lect. Adelante)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="glPointLectura" id="labelGlPointLectura">Lectura Intermedia (Lᵢ) [m] *</label>
+                <input type="number" id="glPointLectura" step="any" placeholder="Ej: 1.320" required />
+              </div>
+              <div class="form-group hidden" id="groupGlNuevaAtras">
+                <label for="glPointNuevaAtras">Nueva Lectura Atrás (L+) en PC [m] *</label>
+                <input type="number" id="glPointNuevaAtras" step="any" placeholder="Ej: 1.640" />
+              </div>
+              <div class="form-group" id="groupGlDist">
+                <label for="glPointDist">Distancia Acum. [m] (opcional)</label>
+                <input type="number" id="glPointDist" step="any" min="0" placeholder="Ej: 20.00" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="glPointCotaProy">Cota de Proyecto en este punto [m] (opcional, para calcular
+                Subir/Bajar)</label>
+              <input type="number" id="glPointCotaProy" step="any"
+                placeholder="Dejar vacío si solo relevás terreno natural" />
+            </div>
+
+            <div id="glFormError" class="alert-error hidden"></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnClearGlLibreta">Reiniciar Libreta</button>
+              <button type="submit" class="btn btn-primary">+ Agregar Punto a la Libreta</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel derecho: Resumen, Control Aritmético y Perfil -->
+        <div class="card results-card">
+          <div class="results-header">
+            <h3>Resumen y Control de Libreta</h3>
+            <span id="glCheckBadge" class="direction-badge up">✓ Control Aritmético OK</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Plano Visual Actual (PV / HI)</span>
+              <span class="metric-value" id="resGlPvActual">—</span>
+            </div>
+            <div class="metric-box highlight">
+              <span class="metric-label">Última Cota Calculada</span>
+              <span class="metric-value" id="resGlUltimaCota">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Desnivel Total (&Delta;Z)</span>
+              <span class="metric-value" id="resGlDesnivelTotal">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">&Sigma; L. Atrás / &Sigma; L. Adelante</span>
+              <span class="metric-value" id="resGlSumatorias" style="font-size:1rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Control (&Sigma;L+ &minus; &Sigma;L&minus; = &Delta;Z_PC)</span>
+              <span class="metric-value" id="resGlControlDiff" style="font-size:1.05rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Error de Cierre (vs Esperada)</span>
+              <span class="metric-value" id="resGlErrorCierre" style="font-size:1.05rem;">—</span>
+            </div>
+          </div>
+
+          <!-- Gráfico de perfil longitudinal de la nivelación -->
+          <div class="profile-preview">
+            <svg id="glProfileSvg" viewBox="0 0 420 175" width="100%" height="175"></svg>
+          </div>
+
+          <div class="save-bar">
+            <button type="button" class="btn btn-success full-width" id="btnSaveGeoLeveling">
+              💾 Guardar Libreta completa (Procedimiento + Tabla) en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de Libreta de Nivel y Procedimiento -->
+      <div class="card procedure-card">
+        <div class="saved-header">
+          <div>
+            <h3>Planilla de la Libreta de Nivel</h3>
+            <p class="muted">Todas las cotas calculadas con su Plano Visual, lecturas de mira y cuánto subir o bajar si
+              indicaste cota de proyecto.</p>
+          </div>
+          <div class="saved-header-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportGlPdf">
+              📄 Generar Libreta de Nivel en PDF
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportGlSingleCsv">
+              📥 Exportar Libreta CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="glTableContainer" class="records-table-wrapper" style="margin-bottom: 1.5rem;"></div>
+
+        <h4 style="margin-bottom:0.75rem; color:var(--primary);">Procedimiento Matemático Paso a Paso y Control de
+          Cierre</h4>
+        <div id="glProcedureStepsContainer" class="proc-steps-grid"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportGlFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="glHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 6: CÁLCULO INVERSO DE COORDENADAS (N, E / X, Y) ==================== -->
+    <section id="view-inverse-coord" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromInv">← Volver al Submenú de la Carpeta</button>
+          <h2>Cálculo Inverso de Coordenadas (N, E / X, Y)</h2>
+          <p class="muted">Carpeta activa: <strong id="invFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <div class="calculator-layout">
+        <!-- Panel izquierdo: Coordenadas de P1 y P2 -->
+        <div class="card">
+          <h3>Coordenadas de los Puntos</h3>
+          <form id="formInverseCoord">
+            <div class="form-group">
+              <label for="invLabel">Identificador / Línea (opcional)</label>
+              <input type="text" id="invLabel" placeholder="Ej: Eje Calle 1 - Mojón A a Mojón B" />
+            </div>
+
+            <!-- Punto 1 (Estación / Salida) -->
+            <div class="interp-box" style="margin-bottom: 0.9rem;">
+              <h4>1. Punto de Salida / Estación (P₁)</h4>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="invP1Name">Nombre P₁</label>
+                  <input type="text" id="invP1Name" value="P1" placeholder="Ej: P1 / Est. A" />
+                </div>
+                <div class="form-group">
+                  <label for="invZ1">Cota Z₁ [m] (opcional)</label>
+                  <input type="number" id="invZ1" step="any" placeholder="Opcional (ej: 100.000)" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="invN1">Norte N₁ (o Y₁) [m] *</label>
+                  <input type="number" id="invN1" step="any" placeholder="Ej: 1000.000" required />
+                </div>
+                <div class="form-group">
+                  <label for="invE1">Este E₁ (o X₁) [m] *</label>
+                  <input type="number" id="invE1" step="any" placeholder="Ej: 1000.000" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- Punto 2 (Visado / Llegada) -->
+            <div class="interp-box" style="margin-bottom: 0.9rem;">
+              <h4>2. Punto de Llegada / Visado (P₂)</h4>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="invP2Name">Nombre P₂</label>
+                  <input type="text" id="invP2Name" value="P2" placeholder="Ej: P2 / Est. B" />
+                </div>
+                <div class="form-group">
+                  <label for="invZ2">Cota Z₂ [m] (opcional)</label>
+                  <input type="number" id="invZ2" step="any" placeholder="Opcional (ej: 101.500)" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="invN2">Norte N₂ (o Y₂) [m] *</label>
+                  <input type="number" id="invN2" step="any" placeholder="Ej: 1040.000" required />
+                </div>
+                <div class="form-group">
+                  <label for="invE2">Este E₂ (o X₂) [m] *</label>
+                  <input type="number" id="invE2" step="any" placeholder="Ej: 1030.000" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="invIntervalo">Intervalo para tabla de replanteo en la línea [m] *</label>
+              <input type="number" id="invIntervalo" step="any" min="0.01" value="10" required />
+            </div>
+
+            <div id="invCalcError" class="alert-error hidden"></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnClearInverse">Limpiar</button>
+              <button type="submit" class="btn btn-primary">Calcular Distancia, Acimut y Rumbo</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel derecho: Resultados y Gráfico en Planta (Norte-Este) -->
+        <div class="card results-card">
+          <div class="results-header">
+            <h3>Resultados del Cálculo Inverso</h3>
+            <span id="invQuadrantBadge" class="direction-badge neutral">Sin calcular</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box highlight">
+              <span class="metric-label">Distancia Horizontal (Dₕ)</span>
+              <span class="metric-value" id="resInvDh">—</span>
+            </div>
+            <div class="metric-box highlight">
+              <span class="metric-label">Acimut (P₁ &rarr; P₂)</span>
+              <span class="metric-value" id="resInvAcimut" style="font-size:1.2rem;">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Rumbo y Cuadrante</span>
+              <span class="metric-value" id="resInvRumbo" style="font-size:1.15rem;">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Contra-Acimut (P₂ &rarr; P₁)</span>
+              <span class="metric-value" id="resInvContraAcimut" style="font-size:1.15rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Proyecciones (&Delta;N / &Delta;E)</span>
+              <span class="metric-value" id="resInvDeltas" style="font-size:0.98rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Desnivel (&Delta;Z) / Pendiente</span>
+              <span class="metric-value" id="resInvSlope3d" style="font-size:0.98rem;">—</span>
+            </div>
+          </div>
+
+          <!-- Gráfico en Planta (Ejes Norte - Este) -->
+          <div class="profile-preview">
+            <svg id="invPlanSvg" viewBox="0 0 420 190" width="100%" height="190"></svg>
+          </div>
+
+          <div class="save-bar">
+            <button type="button" class="btn btn-success full-width" id="btnSaveInverse" disabled>
+              💾 Guardar cálculo completo (Procedimiento + Replanteo) en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Procedimiento Paso a Paso y Tabla de Coordenadas Intermedias -->
+      <div class="card procedure-card">
+        <div class="saved-header">
+          <div>
+            <h3>Procedimiento Matemático Paso a Paso y Replanteo de la Línea</h3>
+            <p class="muted">Desarrollo completo de ΔN, ΔE, Distancia Horizontal, Rumbo, Acimut (G° M' S") y coordenadas
+              intermedias cada X metros.</p>
+          </div>
+          <div class="saved-header-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportInvPdf" disabled>
+              📄 Planilla de Coordenadas en PDF
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportInvSingleCsv" disabled>
+              📥 Exportar Ficha CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="invProcedureStepsContainer" class="procedure-empty">
+          Ingresá las coordenadas de P₁ y P₂ arriba para ver el procedimiento paso a paso y la tabla de coordenadas
+          intermedias.
+        </div>
+
+        <div id="invTableContainer" class="hidden" style="margin-top: 1.25rem;"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportInvFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="invHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 7: COTAS, PENDIENTES Y PAQUETE ESTRUCTURAL ==================== -->
+    <section id="view-structural-pkg" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromSp">← Volver al Submenú de la Carpeta</button>
+          <h2>Cálculo de Cotas, Pendientes y Paquete Estructural</h2>
+          <p class="muted">Carpeta activa: <strong id="spFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <div class="calculator-layout">
+        <!-- Panel izquierdo: Datos del tramo y Capas del Paquete Estructural -->
+        <div class="card">
+          <h3>1. Datos Longitudinales del Tramo</h3>
+          <form id="formStructuralPkg">
+            <div class="form-group">
+              <label for="spLabel">Identificador / Obra Vial (opcional)</label>
+              <input type="text" id="spLabel" placeholder="Ej: Pavimento Calle Mitre - Progresiva 0 a 100" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="spCalcMode">Modo de cálculo de la pendiente *</label>
+                <select id="spCalcMode" class="select-input">
+                  <option value="cotas">Con Cota Inicial (Z₁) y Cota Final (Z₂)</option>
+                  <option value="pendiente">Con Cota Inicial (Z₁) y Pendiente (%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="spRefLevel">¿A qué nivel corresponden Z₁ y Z₂? *</label>
+                <select id="spRefLevel" class="select-input">
+                  <option value="top">▼ Nivel Superior / Rasante (Resta capas hacia abajo)</option>
+                  <option value="bottom">▲ Nivel Inferior / Subrasante (Suma capas hacia arriba)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="spZ1" id="labelSpZ1">Cota Inicial Rasante (Z₁) [m] *</label>
+                <input type="number" id="spZ1" step="any" placeholder="Ej: 102.500" required />
+              </div>
+
+              <div class="form-group" id="groupSpZ2">
+                <label for="spZ2" id="labelSpZ2">Cota Final Rasante (Z₂) [m] *</label>
+                <input type="number" id="spZ2" step="any" placeholder="Ej: 103.300" required />
+              </div>
+
+              <div class="form-group hidden" id="groupSpSlopePct">
+                <label for="spSlopePct">Pendiente Longitudinal (%) *</label>
+                <input type="number" id="spSlopePct" step="any" placeholder="Ej: 0.80 o -1.20" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="spDh">Distancia Horizontal (Dₕ) [m] *</label>
+                <input type="number" id="spDh" step="any" min="0.001" placeholder="Ej: 50.00" required />
+              </div>
+              <div class="form-group">
+                <label for="spIntervalo">Intervalo de Estacas [m] *</label>
+                <input type="number" id="spIntervalo" step="any" min="0.01" value="10" required />
+              </div>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin: 1.1rem 0;" />
+
+            <div class="saved-header" style="margin-bottom:0.65rem;">
+              <div>
+                <h3 style="margin-bottom:0;">2. Capas del Paquete Estructural</h3>
+                <p class="muted" style="font-size:0.82rem;">Ordenadas desde arriba (Rasante) hacia abajo (Subrasante).
+                </p>
+              </div>
+              <span class="badge" id="spTotalThicknessBadge">Total: 0 cm</span>
+            </div>
+
+            <!-- Lista editable de capas -->
+            <div id="spLayersList" style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:0.9rem;">
+            </div>
+
+            <!-- Agregar nueva capa -->
+            <div class="interp-box" style="padding:0.85rem; margin-bottom:1rem;">
+              <h4 style="margin-bottom:0.55rem; font-size:0.88rem;">➕ Agregar otra capa al Paquete Estructural</h4>
+              <div class="interp-inline-form">
+                <div class="form-group" style="flex:1.6;">
+                  <label for="spNewLayerName">Nombre de la Capa</label>
+                  <input type="text" id="spNewLayerName" placeholder="Ej: Sub-base granular / Mejoramiento" />
+                </div>
+                <div class="form-group" style="flex:0.8;">
+                  <label for="spNewLayerCm">Espesor [cm]</label>
+                  <input type="number" id="spNewLayerCm" step="any" min="0.1" placeholder="Ej: 20" />
+                </div>
+                <button type="button" class="btn btn-secondary" id="btnAddSpLayer">+ Agregar Capa</button>
+              </div>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin: 1rem 0;" />
+
+            <!-- Opción de Cañería (Caños de 450 mm, 1200 mm, etc.) en el Tramo Longitudinal -->
+            <div class="saved-header" style="margin-bottom:0.6rem;">
+              <label
+                style="display:flex; align-items:center; gap:0.55rem; cursor:pointer; font-weight:700; font-size:0.98rem;">
+                <input type="checkbox" id="spIncludePipe"
+                  style="width:18px; height:18px; accent-color:var(--primary);" />
+                <span>3. Incluir Cañería / Conducto (Caños Ø 450 mm / Ø 1200 mm)</span>
+              </label>
+              <span class="badge" id="spPipeBadge">Sin caño</span>
+            </div>
+
+            <div id="spPipeConfigBox" class="interp-box hidden" style="margin-bottom:1rem;">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="spPipeDiameter">Diámetro del Caño [mm] *</label>
+                  <select id="spPipeDiameter" class="select-input">
+                    <option value="450">Caño Ø 450 mm (0.45 m)</option>
+                    <option value="1200">Caño Ø 1200 mm (1.20 m)</option>
+                    <option value="400">Caño Ø 400 mm (0.40 m)</option>
+                    <option value="500">Caño Ø 500 mm (0.50 m)</option>
+                    <option value="600">Caño Ø 600 mm (0.60 m)</option>
+                    <option value="800">Caño Ø 800 mm (0.80 m)</option>
+                    <option value="1000">Caño Ø 1000 mm (1.00 m)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="spPipeWallMm">Espesor Pared del Caño [mm]</label>
+                  <input type="number" id="spPipeWallMm" step="any" min="0" value="50" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="spPipeTapadaCm">Tapada sobre Lomo del Caño (desde Rasante) [cm]</label>
+                  <input type="number" id="spPipeTapadaCm" step="any" min="0" value="80" />
+                </div>
+                <div class="form-group">
+                  <label for="spPipeBeddingCm">Cama de Asiento bajo el Caño [cm]</label>
+                  <input type="number" id="spPipeBeddingCm" step="any" min="0" value="10" />
+                </div>
+              </div>
+            </div>
+
+            <div id="spCalcError" class="alert-error hidden"></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnResetSpForm">Restaurar Capas Base</button>
+              <button type="submit" class="btn btn-primary">Calcular Pendiente y Cotas de Todas las Capas</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel derecho: Resultados y Esquema de Capas -->
+        <div class="card results-card">
+          <div class="results-header">
+            <h3>Resultados del Paquete Estructural</h3>
+            <span id="spDirectionBadge" class="direction-badge neutral">Sin calcular</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box highlight">
+              <span class="metric-label">Pendiente (%)</span>
+              <span class="metric-value" id="resSpPendientePct">—</span>
+            </div>
+            <div class="metric-box highlight">
+              <span class="metric-label">Espesor Total Paquete</span>
+              <span class="metric-value" id="resSpEspesorTotal">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label" id="labelSpIntervalo">Pendiente por Intervalo</span>
+              <span class="metric-value" id="resSpPendienteIntervalo">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Desnivel Total (&Delta;Z)</span>
+              <span class="metric-value" id="resSpDesnivel">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Cotas Rasante (Sup.)</span>
+              <span class="metric-value" id="resSpCotasRasante" style="font-size:1rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Cotas Subrasante (Fondo)</span>
+              <span class="metric-value" id="resSpCotasSubrasante" style="font-size:1rem;">—</span>
+            </div>
+          </div>
+
+          <!-- Corte esquemático del paquete estructural en SVG -->
+          <div class="profile-preview">
+            <svg id="spLayersSvg" viewBox="0 0 420 210" width="100%" height="210"></svg>
+          </div>
+
+          <div class="save-bar">
+            <button type="button" class="btn btn-success full-width" id="btnSaveStructuralPkg" disabled>
+              💾 Guardar Paquete Estructural y Cotas en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla Matriz de Cotas de cada Capa por Progresiva + Nivelación por Capa -->
+      <div class="card procedure-card">
+        <div class="saved-header">
+          <div>
+            <h3>Tabla de Cotas Calculadas para Cada Capa del Paquete Estructural</h3>
+            <p class="muted">Para cada progresiva tenés la cota exacta de Rasante y de todas las capas estructurales
+              hasta la Subrasante.</p>
+          </div>
+          <div class="saved-header-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportSpAllPdf" disabled>
+              📄 PDF de Todas las Capas
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportSpSingleCsv" disabled>
+              📥 Exportar Matriz CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector para armar Planilla de Nivelación de Terreno (con Punto Fijo y Plano Visual) de una capa específica -->
+        <div class="interp-box hidden" id="spLevelingSelectorBox" style="margin-bottom: 1.25rem;">
+          <h4>📐 Armar Planilla de Nivelación de Terreno (con Punto Fijo, Plano Visual y Subir/Bajar) para una Capa</h4>
+          <div class="interp-inline-form">
+            <div class="form-group">
+              <label for="spSelectLayerForLeveling">Seleccioná qué nivel / capa vas a replantear en el terreno</label>
+              <select id="spSelectLayerForLeveling" class="select-input"></select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnOpenSpLayerLeveling">
+              📄 Abrir Planilla de Nivelación de esta Capa (PDF)
+            </button>
+          </div>
+        </div>
+
+        <div id="spMatrixTableContainer" class="hidden" style="margin-bottom: 1.5rem;"></div>
+
+        <h4 style="margin-bottom:0.75rem; color:var(--primary);">Procedimiento Matemático Paso a Paso (Pendiente y
+          Descuento/Suma de Capas)</h4>
+        <div id="spProcedureStepsContainer" class="procedure-empty">
+          Configurá las cotas y los espesores del paquete estructural arriba y tocá "Calcular" para ver todas las cotas
+          de cada capa.
+        </div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportSpFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="spHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 8: PERFILES TRANSVERSALES (TERRENO, PROYECTO Y PAQUETE ESTRUCTURAL) ==================== -->
+    <section id="view-cross-section" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromCs">← Volver al Submenú de la Carpeta</button>
+          <h2>Perfiles Transversales (Terreno Natural, Proyecto y Paquete Estructural)</h2>
+          <p class="muted">Carpeta activa: <strong id="csFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <!-- CHAT ASISTENTE CREADOR DE PERFILES POR TEXTO -->
+      <div class="card form-card" style="margin-bottom: 1.5rem;">
+        <div class="saved-header" style="margin-bottom:0.55rem;">
+          <div>
+            <h3 style="margin-bottom:0.15rem;">💬 Chat Asistente TOPITO — Creador Rápido de Perfiles</h3>
+            <p class="muted" style="font-size:0.86rem;">
+              Escribile o pegale los datos del perfil tal cual los tenés anotados (terreno natural, proyecto a asfalto,
+              caño abajo, cámara abajo) y TOPITO te arma los gráficos y las tablas automáticamente.
+            </p>
+          </div>
+          <div class="saved-header-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLoadPresetProfile1">
+              📌 Perfil 1 (Eje 273.95)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLoadPresetProfile2">
+              📌 Perfil 2 (Eje 273.689)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLoadPresetProfile3">
+              📌 Perfil 3 (Eje 273.53 / Caño 272.27 / Cámara 271.91)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLoadPresetProfile4">
+              📌 Perfil 4 (Eje 273.464 / Caño 272.20 / Cámara 271.91)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLoadPresetProfile5">
+              📌 Perfil 5 (Eje 273.396 / Bordes 273.282 / Caño 272.13)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLoadPresetProfile6">
+              📌 Perfil 6 (Eje 273.331 / Caño 272.05 / Cámara 271.77)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnLoadPresetProfile7">
+              📌 Perfil 7 (Eje 273.262 / Caño 271.98 / Cámara 271.71)
+            </button>
+          </div>
+        </div>
+
+        <div id="csChatLog"
+          style="background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:0.85rem 1rem; margin-bottom:0.75rem; max-height:170px; overflow-y:auto; font-size:0.9rem;">
+          <!-- Mensajes del asistente -->
+        </div>
+
+        <div class="interp-inline-form">
+          <div class="form-group" style="flex:1;">
+            <input type="text" id="csChatInput"
+              placeholder="Ej: Terreno Natural: Der 272.102, Eje 272.428, Izq: 272.602, Proyecto Asfalto: Eje 273.262, Bordes 273.102, Caño Abajo: 271.98, Camara Abajo: 271.71" />
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSendCsChat">
+            ⚡ Crear Perfil desde Texto
+          </button>
+        </div>
+      </div>
+
+      <div class="calculator-layout">
+        <!-- Panel izquierdo: Configuración del Perfil, Puntos de Terreno/Proyecto y Capas -->
+        <div class="card">
+          <h3>1. Datos de la Sección Transversal y Bombeo</h3>
+          <div class="form-group">
+            <label for="csLabel">Progresiva / Nombre del Perfil Transversal *</label>
+            <input type="text" id="csLabel" placeholder="Ej: Perfil Progresiva 0+020.00 - Calle Belgrano"
+              value="Perfil 7 — Eje 273.262, Caño 271.980 y Cámara 271.710" />
+          </div>
+
+          <div class="interp-box" style="margin-bottom: 1rem;">
+            <div class="saved-header" style="margin-bottom:0.5rem;">
+              <h4 style="margin-bottom:0;">Asistente Rápido de Cotas de Proyecto (Eje y Bombeo / Peralte)</h4>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="csCotaEje">Cota Proyecto en Eje (0.00 m) [m]</label>
+                <input type="number" id="csCotaEje" step="any" value="273.262" />
+              </div>
+              <div class="form-group">
+                <label for="csCotaTnEje">Cota Terreno Natural en Eje [m]</label>
+                <input type="number" id="csCotaTnEje" step="any" value="272.428" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="csWidthLeft">Semiancho Izquierdo [m]</label>
+                <input type="number" id="csWidthLeft" step="any" min="0.1" value="6.00" />
+              </div>
+              <div class="form-group">
+                <label for="csSlopeLeft">Pendiente / Bombeo Izq. (%)</label>
+                <input type="number" id="csSlopeLeft" step="any" value="-2.667" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="csWidthRight">Semiancho Derecho [m]</label>
+                <input type="number" id="csWidthRight" step="any" min="0.1" value="6.00" />
+              </div>
+              <div class="form-group">
+                <label for="csSlopeRight">Pendiente / Bombeo Der. (%)</label>
+                <input type="number" id="csSlopeRight" step="any" value="-2.667" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm full-width" id="btnApplyCsCrown">
+              ⚡ Aplicar Bombeo a los Puntos del Perfil
+            </button>
+          </div>
+
+          <h3>2. Puntos del Perfil (Cotas Medidas de Terreno vs. Proyecto)</h3>
+          <p class="muted" style="font-size:0.83rem; margin-bottom:0.65rem;">
+            Distancias negativas (−) = Izquierda del Eje &nbsp;|&nbsp; 0.00 = Eje &nbsp;|&nbsp; Positivas (+) = Derecha
+            del Eje. Podés editar cada cota medida o de proyecto directamente.
+          </p>
+
+          <div id="csPointsList" class="records-table-wrapper" style="margin-bottom:0.85rem;"></div>
+
+          <!-- Agregar nuevo punto al perfil transversal -->
+          <div class="interp-box" style="padding:0.85rem; margin-bottom:1.1rem;">
+            <h4 style="margin-bottom:0.55rem; font-size:0.88rem;">➕ Agregar Punto al Perfil Transversal</h4>
+            <div class="form-row-2">
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label for="csNewPtName">Ubicación / Nombre</label>
+                <input type="text" id="csNewPtName" placeholder="Ej: Cuneta Izq / Vereda" />
+              </div>
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label for="csNewPtOffset">Dist. al Eje [m] (−Izq / +Der)</label>
+                <input type="number" id="csNewPtOffset" step="any" placeholder="Ej: -4.00 o 4.00" />
+              </div>
+            </div>
+            <div class="interp-inline-form">
+              <div class="form-group">
+                <label for="csNewPtTn">Cota Terreno Medida [m]</label>
+                <input type="number" id="csNewPtTn" step="any" placeholder="Ej: 100.280" />
+              </div>
+              <div class="form-group">
+                <label for="csNewPtProy">Cota Proyecto [m]</label>
+                <input type="number" id="csNewPtProy" step="any" placeholder="Ej: 100.420" />
+              </div>
+              <button type="button" class="btn btn-secondary" id="btnAddCsPoint">+ Agregar</button>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin: 1.1rem 0;" />
+
+          <!-- Opción de aplicar Paquete Estructural -->
+          <div class="saved-header" style="margin-bottom:0.6rem;">
+            <label
+              style="display:flex; align-items:center; gap:0.55rem; cursor:pointer; font-weight:700; font-size:1rem;">
+              <input type="checkbox" id="csApplyPkg" checked
+                style="width:18px; height:18px; accent-color:var(--primary);" />
+              <span>3. Aplicar Capas de Paquete Estructural al Perfil</span>
+            </label>
+            <span class="badge" id="csTotalThicknessBadge">Total: 71.0 cm</span>
+          </div>
+
+          <div id="csPkgConfigWrapper">
+            <div id="csLayersList" style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:0.8rem;"></div>
+            <div class="interp-box" style="padding:0.75rem; margin-bottom:1rem;">
+              <div class="interp-inline-form">
+                <div class="form-group" style="flex:1.5;">
+                  <label for="csNewLayerName">Nueva Capa Estructural</label>
+                  <input type="text" id="csNewLayerName" placeholder="Ej: Sub-base / Mejoramiento" />
+                </div>
+                <div class="form-group" style="flex:0.8;">
+                  <label for="csNewLayerCm">Espesor [cm]</label>
+                  <input type="number" id="csNewLayerCm" step="any" min="0.1" placeholder="Ej: 20" />
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnAddCsLayer">+ Capa</button>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin: 1.1rem 0;" />
+
+          <!-- Opción 4: Incluir Caños (450 mm o 1200 mm, etc.) en el Perfil Transversal -->
+          <div class="saved-header" style="margin-bottom:0.6rem;">
+            <label
+              style="display:flex; align-items:center; gap:0.55rem; cursor:pointer; font-weight:700; font-size:1rem;">
+              <input type="checkbox" id="csIncludePipe" checked
+                style="width:18px; height:18px; accent-color:var(--primary);" />
+              <span>4. Incluir Caños de Desagüe / Alcantarilla (450 mm o 1200 mm)</span>
+            </label>
+            <span class="badge" id="csPipeStatusBadge">1x Ø 450 mm</span>
+          </div>
+
+          <div id="csPipeConfigWrapper" class="interp-box" style="margin-bottom:1.1rem;">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="csPipeDiameter">Medida / Diámetro del Caño *</label>
+                <select id="csPipeDiameter" class="select-input">
+                  <option value="450" selected>Caño Ø 450 mm (0.45 m)</option>
+                  <option value="1200">Caño Ø 1200 mm (1.20 m)</option>
+                  <option value="400">Caño Ø 400 mm (0.40 m)</option>
+                  <option value="500">Caño Ø 500 mm (0.50 m)</option>
+                  <option value="600">Caño Ø 600 mm (0.60 m)</option>
+                  <option value="800">Caño Ø 800 mm (0.80 m)</option>
+                  <option value="1000">Caño Ø 1000 mm (1.00 m)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="csPipeCount">Cantidad de Caños</label>
+                <select id="csPipeCount" class="select-input">
+                  <option value="1">1 Caño (Simple)</option>
+                  <option value="2">2 Caños (Batería Doble)</option>
+                  <option value="3">3 Caños (Batería Triple)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="csPipeOffset">Ubicación del Caño (Dist. al Eje) [m]</label>
+                <input type="number" id="csPipeOffset" step="any" value="0.00" placeholder="0.00 = Eje" />
+              </div>
+              <div class="form-group">
+                <label for="csPipeRefMode">Cómo definir la altura del Caño</label>
+                <select id="csPipeRefMode" class="select-input">
+                  <option value="solera" selected>Por Cota Abajo del Caño / Solera [m]</option>
+                  <option value="tapada">Por Tapada desde Rasante hasta Lomo [m]</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group hidden" id="groupCsPipeTapada">
+                <label for="csPipeTapadaM">Tapada sobre el Lomo del Caño [m]</label>
+                <input type="number" id="csPipeTapadaM" step="any" min="0" value="0.70" />
+              </div>
+              <div class="form-group" id="groupCsPipeSolera">
+                <label for="csPipeCotaSolera">Cota Abajo del Caño (Solera / Intradós) [m]</label>
+                <input type="number" id="csPipeCotaSolera" step="any" value="271.980" />
+              </div>
+              <div class="form-group">
+                <label for="csPipeCotaCamara">Cota de la Cámara Abajo [m] (opcional)</label>
+                <input type="number" id="csPipeCotaCamara" step="any" value="271.710"
+                  placeholder="Ej: 271.710 (Vacío si no hay cámara)" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="csPipeWallMm">Espesor Pared Caño [mm]</label>
+                <input type="number" id="csPipeWallMm" step="any" min="0" value="50" />
+              </div>
+              <div class="form-group">
+                <label for="csPipeBeddingCm">Cama de Asiento bajo Caño [cm]</label>
+                <input type="number" id="csPipeBeddingCm" step="any" min="0" value="10" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="csPipeTrenchClearanceCm">Sobreancho de Zanja / Cámara a cada lado [cm]</label>
+              <input type="number" id="csPipeTrenchClearanceCm" step="any" min="10" value="30" />
+            </div>
+
+            <div id="csPipeSummaryBox" class="puntual-result" style="margin-top:0.4rem;"></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="btnResetCsDefault">Restaurar Perfil Base</button>
+            <button type="button" class="btn btn-primary" id="btnCalcCrossSection">Calcular Perfil Transversal</button>
+          </div>
+        </div>
+
+        <!-- Panel derecho: Gráfico del Perfil Transversal y Resultados -->
+        <div class="card results-card">
+          <div class="results-header">
+            <h3>Gráfico y Resumen del Perfil Transversal</h3>
+            <span id="csPkgStatusBadge" class="direction-badge up">Con Paquete Estructural</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box highlight">
+              <span class="metric-label">Eje: Proyecto vs. Terreno</span>
+              <span class="metric-value" id="resCsEjeCompare" style="font-size:1.05rem;">—</span>
+            </div>
+            <div class="metric-box highlight">
+              <span class="metric-label">Dif. en Eje (Rasante / Caja)</span>
+              <span class="metric-value" id="resCsEjeDiff" style="font-size:1rem;">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Cotas Proyecto Bordes (Izq / Der)</span>
+              <span class="metric-value" id="resCsBordesProy" style="font-size:1rem;">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Espesor Paquete Aplicado</span>
+              <span class="metric-value" id="resCsEspesorTotal" style="font-size:1.05rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Área Corte / Excavación Caja</span>
+              <span class="metric-value" id="resCsAreaCorte" style="font-size:1.05rem; color:#f87171;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Área Relleno / Terraplén</span>
+              <span class="metric-value" id="resCsAreaRelleno" style="font-size:1.05rem; color:#34d399;">—</span>
+            </div>
+          </div>
+
+          <!-- Esquema Detallado de Capas, Distancias Verticales y Cotas (Eje vs. Cordones y Caño) -->
+          <div style="margin-bottom:0.4rem; font-size:0.84rem; color:var(--text-muted); font-weight:600;">
+            📏 Detalle de Capas, Distancias entre Capas (Espesores / Acumulados) y Cotas:
+          </div>
+          <div class="profile-preview">
+            <svg id="csLayersDetailSvg" viewBox="0 0 530 475" width="100%" height="475"></svg>
+          </div>
+
+          <div class="save-bar">
+            <button type="button" class="btn btn-success full-width" id="btnSaveCrossSection">
+              💾 Guardar Perfil Transversal completo en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plano General Ancho Completo del Perfil Transversal Acotado -->
+      <div class="card procedure-card">
+        <div class="saved-header">
+          <div>
+            <h3>Plano General del Perfil Transversal Acotado</h3>
+            <p class="muted">Vista transversal completa con distancias horizontales al eje, desniveles Terreno Natural
+              vs. Proyecto, espesores entre capas y ubicación del caño.</p>
+          </div>
+          <div class="saved-header-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportCsPdf">
+              📄 PDF del Perfil Transversal
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportCsSingleCsv">
+              📥 Exportar Perfil CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-preview" style="padding:0.85rem; margin-bottom:1.35rem;">
+          <svg id="csProfileSvg" viewBox="0 0 980 485" width="100%" height="485"></svg>
+        </div>
+
+        <!-- Selector para armar Planilla de Nivelación de Terreno con Punto Fijo y Plano Visual para este Perfil -->
+        <div class="interp-box" id="csLevelingSelectorBox" style="margin-bottom: 1.25rem;">
+          <h4>📐 Armar Planilla de Nivelación con Punto Fijo y Plano Visual para este Perfil Transversal</h4>
+          <div class="interp-inline-form">
+            <div class="form-group">
+              <label for="csSelectLayerForLeveling">Elegí qué capa del perfil querés replantear con el nivel y la
+                mira</label>
+              <select id="csSelectLayerForLeveling" class="select-input"></select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnOpenCsLayerLeveling">
+              📄 Abrir Planilla de Nivelación de esta Capa (PDF)
+            </button>
+          </div>
+        </div>
+
+        <div id="csMatrixTableContainer" class="records-table-wrapper" style="margin-bottom: 1.5rem;"></div>
+
+        <h4 style="margin-bottom:0.75rem; color:var(--primary);">Procedimiento Matemático Paso a Paso del Perfil
+          Transversal</h4>
+        <div id="csProcedureStepsContainer" class="proc-steps-grid"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportCsFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="csHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 9: CALCULAR COTA ENTRE 2 COTAS A CIERTA DISTANCIA ==================== -->
+    <section id="view-interp-cota" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromIc">← Volver al Submenú de la Carpeta</button>
+          <h2>Calcular Cota entre 2 Cotas a cierta Distancia</h2>
+          <p class="muted">Carpeta activa: <strong id="icFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <div class="calculator-layout">
+        <!-- Panel izquierdo: Formulario de las 2 Cotas y la Distancia Buscada -->
+        <div class="card">
+          <h3>Datos de las 2 Cotas y Distancia Buscada</h3>
+          <form id="formInterpCota">
+            <div class="form-group">
+              <label for="icLabel">Identificador / Referencia (opcional)</label>
+              <input type="text" id="icLabel" placeholder="Ej: Cota de Cámara / Estaca a 14.50 m" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="icZ1">1. Cota Inicial (Z₁) [m] *</label>
+                <input type="number" id="icZ1" step="any" placeholder="Ej: 272.700" required />
+              </div>
+              <div class="form-group">
+                <label for="icZ2">2. Cota Final (Z₂) [m] *</label>
+                <input type="number" id="icZ2" step="any" placeholder="Ej: 273.450" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="icDhTotal">3. Distancia Total entre Cota 1 y Cota 2 (D_total) [m] *</label>
+              <input type="number" id="icDhTotal" step="any" min="0.001" placeholder="Ej: 50.00" required />
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin: 1rem 0;" />
+
+            <div class="interp-box" style="margin-bottom: 1rem;">
+              <h4>4. ¿A qué distancia querés saber la Cota?</h4>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="icTargetDist">Distancia Buscada (dₓ) [m] *</label>
+                  <input type="number" id="icTargetDist" step="any" min="0" placeholder="Ej: 18.50" required />
+                </div>
+                <div class="form-group">
+                  <label for="icFromSide">Medida a partir de:</label>
+                  <select id="icFromSide" class="select-input">
+                    <option value="fromZ1">Desde la Cota Inicial (Z₁ → hacia Z₂)</option>
+                    <option value="fromZ2">Desde la Cota Final (Z₂ → hacia Z₁)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0.2rem;">
+                <label for="icTnAtPoint">Cota de Terreno Natural en ese punto [m] (opcional, para saber cuánto
+                  Subir/Bajar)</label>
+                <input type="number" id="icTnAtPoint" step="any" placeholder="Opcional (ej: 272.950)" />
+              </div>
+            </div>
+
+            <div id="icCalcError" class="alert-error hidden"></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnClearInterpCota">Limpiar</button>
+              <button type="submit" class="btn btn-primary">🎯 Calcular Cota a esa Distancia</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel derecho: Resultado de la Cota Buscada y Esquema Gráfico -->
+        <div class="card results-card">
+          <div class="results-header">
+            <h3>Resultado de la Cota Buscada</h3>
+            <span id="icDirectionBadge" class="direction-badge neutral">Sin calcular</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box highlight" style="grid-column: 1 / -1; border-width: 2px;">
+              <span class="metric-label" id="labelIcMainResult">🎯 Cota Calculada a la Distancia Buscada (Zₓ)</span>
+              <span class="metric-value" id="resIcCotaBuscada" style="font-size: 1.75rem;">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Desnivel Parcial desde Z₁ (&Delta;Zₓ)</span>
+              <span class="metric-value" id="resIcDesnivelParcial">—</span>
+            </div>
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">Pendiente entre las 2 Cotas</span>
+              <span class="metric-value" id="resIcPendiente">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Desnivel Total (Z₂ &minus; Z₁)</span>
+              <span class="metric-value" id="resIcDesnivelTotal">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Dist. y Desnivel Restante a Z₂</span>
+              <span class="metric-value" id="resIcRestante" style="font-size:0.98rem;">—</span>
+            </div>
+            <div class="metric-box" style="grid-column: 1 / -1;">
+              <span class="metric-label">Comparación con Terreno Natural en ese Punto</span>
+              <span class="metric-value" id="resIcSubirBajarTn" style="font-size:1.1rem;">—</span>
+            </div>
+          </div>
+
+          <!-- Gráfico en perfil mostrando Z1, el punto intermedio Zx a distancia dx y Z2 -->
+          <div class="profile-preview">
+            <svg id="icProfileSvg" viewBox="0 0 500 220" width="100%" height="220"></svg>
+          </div>
+
+          <div class="save-bar">
+            <button type="button" class="btn btn-success full-width" id="btnSaveInterpCota" disabled>
+              💾 Guardar cálculo completo (Procedimiento + Cotas) en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Procedimiento Paso a Paso y Tabla de Distancias Calculadas entre estas 2 Cotas -->
+      <div class="card procedure-card">
+        <div class="saved-header">
+          <div>
+            <h3>Procedimiento Paso a Paso y Puntos Calculados en el Tramo</h3>
+            <p class="muted">Cada vez que calculás una distancia, se agrega a la tabla de abajo para que puedas
+              consultar varias distancias entre las mismas 2 cotas y generar el PDF.</p>
+          </div>
+          <div class="saved-header-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnOpenIcLevelingSheet" disabled>
+              📐 Planilla Nivelación c/Punto Fijo (PDF)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportIcPdf" disabled>
+              📄 Imprimir Ficha en PDF
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportIcSingleCsv" disabled>
+              📥 Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="icProcedureStepsContainer" class="procedure-empty">
+          Ingresá las 2 cotas, la distancia total y la distancia buscada arriba para ver todo el procedimiento paso a
+          paso.
+        </div>
+
+        <div id="icPointsTableContainer" class="hidden" style="margin-top: 1.25rem;"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportIcFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="icHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 10: PERFIL LONGITUDINAL (TRAZA COMPLETA) ==================== -->
+    <section id="view-long-profile" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromLp">← Volver al Submenú de la Carpeta</button>
+          <h2>Perfil Longitudinal — Terreno, Rasante, Sub-rasante, Caño y Cámaras</h2>
+          <p class="muted">Carpeta activa: <strong id="lpFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <!-- Barra de configuración rápida e importación de perfiles -->
+      <div class="card" style="margin-bottom: 1.25rem; border-color: rgba(245, 158, 11, 0.45);">
+        <div class="saved-header" style="margin-bottom: 0.75rem;">
+          <div>
+            <h3 style="margin-bottom: 0.15rem;">📈 Configuración de la Traza Longitudinal</h3>
+            <p class="muted" style="font-size:0.84rem;">
+              Ya tenés precargados tus <strong>7 perfiles (P1 → P7)</strong>. Podés ajustar la separación entre
+              progresivas (ej. cada 20 m, 25 m o 50 m), editar cualquier cota o agregar nuevas estaciones.
+            </p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnLpLoad7Presets">
+              ⚡ Cargar mis 7 Perfiles (P1 → P7)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLpImportFolder">
+              📂 Importar Perfiles Guardados en Carpeta
+            </button>
+          </div>
+        </div>
+
+        <div
+          style="display:grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap:0.85rem; margin-bottom:0.85rem;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="lpLabel">Nombre de la Calle / Traza *</label>
+            <input type="text" id="lpLabel" value="Perfil Longitudinal — Traza Completa (P1 a P7)" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="lpStepDist">Separación entre Perfiles [m]</label>
+            <div style="display:flex; gap:0.45rem;">
+              <input type="number" id="lpStepDist" step="any" min="0.5" value="20" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btnLpApplyStep"
+                title="Aplicar esta separación a todas las estaciones">Aplicar</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="lpPkgCm">Espesor Paquete Estructural [cm]</label>
+            <input type="number" id="lpPkgCm" step="any" min="0" value="71" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="lpPipeDiamMm">Diámetro del Caño Ø [mm]</label>
+            <select id="lpPipeDiamMm" class="select-input">
+              <option value="450" selected>Ø 450 mm (Pared 50 mm)</option>
+              <option value="1200">Ø 1200 mm (Pared 120 mm)</option>
+              <option value="400">Ø 400 mm (Pared 45 mm)</option>
+              <option value="500">Ø 500 mm (Pared 55 mm)</option>
+              <option value="600">Ø 600 mm (Pared 65 mm)</option>
+              <option value="800">Ø 800 mm (Pared 85 mm)</option>
+              <option value="1000">Ø 1000 mm (Pared 100 mm)</option>
+            </select>
+          </div>
+        </div>
+
+        <div
+          style="display:flex; flex-wrap:wrap; gap:1.1rem; align-items:center; font-size:0.88rem; padding-top:0.35rem; border-top:1px solid var(--border);">
+          <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="lpShowSub" checked
+              style="width:16px; height:16px; accent-color:var(--accent-blue);" />
+            <span>Mostrar Sub-rasante (Fondo Caja)</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="lpShowPipe" checked
+              style="width:16px; height:16px; accent-color:var(--primary);" />
+            <span>Mostrar Caño (Lomo y Solera)</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="lpShowCamara" checked style="width:16px; height:16px; accent-color:#a855f7;" />
+            <span>Mostrar Cámaras</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Plano Longitudinal Ancho Completo con Guitarra Topográfica -->
+      <div class="card procedure-card" style="margin-bottom: 1.25rem;">
+        <div class="saved-header">
+          <div>
+            <h3>Plano del Perfil Longitudinal y Guitarra Topográfica</h3>
+            <p class="muted">Curvas de Terreno Natural, Asfalto Terminado, Sub-rasante, Caño y Cámaras con pendientes
+              (%) tramo por tramo.</p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportLpPdf">
+              📄 PDF del Perfil Longitudinal
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnOpenLpLevelingSheet">
+              📐 Planilla Nivelación c/PF (PDF)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportLpSingleCsv">
+              📥 Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Resumen de métricas longitudinales -->
+        <div class="metrics-grid"
+          style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); margin-bottom: 1rem;">
+          <div class="metric-box highlight">
+            <span class="metric-label">Longitud Total Traza</span>
+            <span class="metric-value" id="resLpLength" style="font-size:1.15rem;">—</span>
+          </div>
+          <div class="metric-box highlight">
+            <span class="metric-label">Pendiente Media Asfalto</span>
+            <span class="metric-value" id="resLpAvgSlopeProy" style="font-size:1.1rem;">—</span>
+          </div>
+          <div class="metric-box highlight-blue">
+            <span class="metric-label">Pendiente Media Caño</span>
+            <span class="metric-value" id="resLpAvgSlopePipe" style="font-size:1.1rem;">—</span>
+          </div>
+          <div class="metric-box highlight-blue">
+            <span class="metric-label">Tapada Mínima Caño</span>
+            <span class="metric-value" id="resLpMinTapada" style="font-size:1.05rem;">—</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Rango Subir/Bajar (Rasante)</span>
+            <span class="metric-value" id="resLpMaxDiff" style="font-size:1rem;">—</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Control Escurrimiento Caño</span>
+            <span class="metric-value" id="resLpPipeCheck" style="font-size:0.95rem;">—</span>
+          </div>
+        </div>
+
+        <div class="profile-preview" style="padding:0.75rem; margin-bottom:1rem; overflow-x:auto;">
+          <svg id="lpProfileSvg" viewBox="0 0 1120 565" width="100%" height="565" style="min-width:860px;"></svg>
+        </div>
+
+        <div class="save-bar" style="margin-top:0;">
+          <button type="button" class="btn btn-success full-width" id="btnSaveLongProfile">
+            💾 Guardar Perfil Longitudinal completo en la carpeta
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor de Estaciones / Progresivas del Perfil Longitudinal -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="saved-header" style="margin-bottom:0.65rem;">
+          <div>
+            <h3>Estaciones / Progresivas del Perfil Longitudinal</h3>
+            <p class="muted" style="font-size:0.84rem;">Editá cualquier progresiva o cota directamente en la tabla y el
+              plano se actualiza en vivo.</p>
+          </div>
+          <span class="badge" id="lpStationsCountBadge">7 estaciones</span>
+        </div>
+
+        <div id="lpStationsList" class="records-table-wrapper" style="margin-bottom:1rem;"></div>
+
+        <!-- Formulario para agregar una nueva progresiva -->
+        <div class="interp-box" style="padding:0.9rem;">
+          <h4 style="margin-bottom:0.55rem; font-size:0.9rem;">➕ Agregar Nueva Progresiva / Estación</h4>
+          <div
+            style="display:grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap:0.6rem; align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="lpNewName">Nombre / Estaca</label>
+              <input type="text" id="lpNewName" placeholder="Ej: P8" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="lpNewDist">Progresiva [m] *</label>
+              <input type="number" id="lpNewDist" step="any" min="0" placeholder="Ej: 140" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="lpNewTn">Terreno Nat. [m] *</label>
+              <input type="number" id="lpNewTn" step="any" placeholder="Ej: 272.350" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="lpNewProy">Proy. Asfalto [m] *</label>
+              <input type="number" id="lpNewProy" step="any" placeholder="Ej: 273.190" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="lpNewPipe">Caño Abajo [m]</label>
+              <input type="number" id="lpNewPipe" step="any" placeholder="Opcional" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="lpNewCamara">Cámara Abajo [m]</label>
+              <input type="number" id="lpNewCamara" step="any" placeholder="Opcional" />
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddLpStation">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Planilla Detallada por Progresiva y Tramos -->
+      <div class="card procedure-card">
+        <h3 style="margin-bottom:0.75rem;">Planilla Completa del Perfil Longitudinal (Cotas, Pendientes y Tapadas)</h3>
+        <div id="lpTableContainer" class="records-table-wrapper"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportLpFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="lpHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 11: PROCESADOR DE PUNTOS .TXT (P, N, E, Z, D + PAQUETE) ==================== -->
+    <section id="view-txt-points" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromTxt">← Volver al Submenú de la Carpeta</button>
+          <h2>Puntos .TXT — Editor de Alturas y Generador de Archivos por Capa</h2>
+          <p class="muted">Carpeta activa: <strong id="txtFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <!-- Paso 1: Importación del archivo .txt o pegado rápido -->
+      <div class="card" style="margin-bottom: 1.25rem; border-color: rgba(56, 189, 248, 0.45);">
+        <div class="saved-header" style="margin-bottom:0.75rem;">
+          <div>
+            <h3 style="margin-bottom:0.15rem;">📂 1. Cargar Archivo de Puntos (.txt / .csv)</h3>
+            <p class="muted" style="font-size:0.84rem;">
+              Soporta archivos separados por coma (<code>,</code>), punto y coma (<code>;</code>), tabulación o
+              espacios. Detecta automáticamente encabezados.
+            </p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTxtLoadSample">
+              📋 Cargar Puntos de Ejemplo
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTxtClearAll">
+              🗑️ Limpiar Lista
+            </button>
+          </div>
+        </div>
+
+        <div
+          style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:0.85rem; margin-bottom:0.85rem; align-items:end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="txtFileInput">Seleccionar archivo .TXT o .CSV *</label>
+            <input type="file" id="txtFileInput" accept=".txt,.csv,.xyz,.pts" style="padding:0.48rem;" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="txtColumnOrder">Orden de columnas del archivo</label>
+            <select id="txtColumnOrder" class="select-input">
+              <option value="PNEZD" selected>Punto, Norte, Este, Altura (Z), Descripción (P,N,E,Z,D)</option>
+              <option value="PENZD">Punto, Este, Norte, Altura (Z), Descripción (P,E,N,Z,D)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="txtBaseFileName">Nombre base para archivos de salida</label>
+            <input type="text" id="txtBaseFileName" value="Replanteo_Obra" placeholder="Ej: Calle_Belgrano" />
+          </div>
+        </div>
+
+        <div class="interp-box" style="padding:0.75rem;">
+          <label for="txtPasteArea" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:0.35rem;">
+            O pegá directamente las líneas de tu archivo .TXT acá:
+          </label>
+          <div style="display:flex; gap:0.6rem; align-items:stretch; flex-wrap:wrap;">
+            <textarea id="txtPasteArea" rows="3"
+              style="flex:1; min-width:260px; background:var(--bg-input); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:0.55rem 0.7rem; font-family:monospace; font-size:0.84rem;"
+              placeholder="Ej:&#10;1, 6154210.450, 452180.320, 273.950, EJE&#10;2, 6154210.450, 452186.320, 273.790, BORDE_DER"></textarea>
+            <button type="button" class="btn btn-primary" id="btnTxtParsePaste" style="align-self:flex-end;">
+              ⚡ Importar Texto Pegado
+            </button>
+          </div>
+          <div id="txtImportStatus" class="muted" style="font-size:0.83rem; margin-top:0.45rem;"></div>
+        </div>
+      </div>
+
+      <!-- Paso 2: Configuración del Paquete Estructural y Ajuste Rápido de Alturas -->
+      <div class="calculator-layout" style="margin-bottom:1.25rem;">
+        <!-- Izquierda: Paquete Estructural y Formato de Salida .TXT -->
+        <div class="card">
+          <div class="saved-header" style="margin-bottom:0.65rem;">
+            <h3>🧱 2. Paquete Estructural para Generar Archivos .TXT</h3>
+            <span class="badge" id="txtTotalPkgBadge">Total: 71.0 cm</span>
+          </div>
+
+          <div class="form-row-2" style="margin-bottom:0.75rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="txtPkgRefMode">¿En qué nivel están las alturas Z del .TXT original?</label>
+              <select id="txtPkgRefMode" class="select-input">
+                <option value="top" selected>Asfalto Terminado / Rasante (Resta capas hacia abajo ▼)</option>
+                <option value="bottom">Fondo de Caja / Sub-rasante (Suma capas hacia arriba ▲)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="txtDescFilter">Aplicar paquete a:</label>
+              <select id="txtDescFilter" class="select-input">
+                <option value="__ALL__" selected>Todos los puntos cargados</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="txtLayersList" style="display:flex; flex-direction:column; gap:0.45rem; margin-bottom:0.75rem;">
+          </div>
+
+          <div class="interp-box" style="padding:0.7rem; margin-bottom:0.9rem;">
+            <div class="interp-inline-form">
+              <div class="form-group" style="flex:1.5; margin-bottom:0;">
+                <label for="txtNewLayerName">Nueva Capa</label>
+                <input type="text" id="txtNewLayerName" placeholder="Ej: Mejoramiento / Cama" />
+              </div>
+              <div class="form-group" style="flex:0.8; margin-bottom:0;">
+                <label for="txtNewLayerCm">Espesor [cm]</label>
+                <input type="number" id="txtNewLayerCm" step="any" min="0.1" placeholder="Ej: 15" />
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAddTxtLayer">+ Capa</button>
+            </div>
+          </div>
+
+          <!-- Ajuste manual rápido de altura (Delta Z) -->
+          <div class="interp-box" style="padding:0.75rem; margin-bottom:0.9rem;">
+            <h4 style="margin-bottom:0.45rem; font-size:0.88rem;">🔧 Ajuste Rápido de Alturas (Subir / Bajar Z
+              manualmente)</h4>
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:end;">
+              <div class="form-group" style="flex:1; min-width:130px; margin-bottom:0;">
+                <label for="txtDeltaZ">Sumar (+) o Restar (−) [m]</label>
+                <input type="number" id="txtDeltaZ" step="any" placeholder="Ej: -0.15 o +0.05" />
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnTxtApplyDeltaZ">
+                ⚡ Aplicar ΔZ a los puntos filtrados
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnTxtRestoreOriginalZ">
+                ↩️ Restaurar Z originales
+              </button>
+            </div>
+          </div>
+
+          <!-- Formato de exportación .TXT -->
+          <div class="interp-box" style="padding:0.75rem;">
+            <h4 style="margin-bottom:0.45rem; font-size:0.88rem;">⚙️ Formato de los Archivos .TXT de Salida (Colectora /
+              Estación Total)</h4>
+            <div
+              style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:0.55rem; margin-bottom:0.55rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="txtOutSep">Separador</label>
+                <select id="txtOutSep" class="select-input">
+                  <option value="," selected>Coma (,)</option>
+                  <option value=";">Punto y coma (;)</option>
+                  <option value="tab">Tabulación</option>
+                  <option value=" ">Espacio</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="txtOutOrder">Orden columnas</label>
+                <select id="txtOutOrder" class="select-input">
+                  <option value="PNEZD" selected>P, N, E, Z, D</option>
+                  <option value="PENZD">P, E, N, Z, D</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="txtOutDecimals">Decimales</label>
+                <select id="txtOutDecimals" class="select-input">
+                  <option value="3" selected>3 decimales (mm)</option>
+                  <option value="4">4 decimales</option>
+                  <option value="2">2 decimales</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:1rem; font-size:0.84rem;">
+              <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                <input type="checkbox" id="txtOutHeader"
+                  style="width:15px; height:15px; accent-color:var(--primary);" />
+                <span>Incluir fila de encabezado (P,N,E,Z,D)</span>
+              </label>
+              <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                <input type="checkbox" id="txtOutTagDesc"
+                  style="width:15px; height:15px; accent-color:var(--accent-blue);" />
+                <span>Agregar código de capa a la Descripción</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Derecha: Descarga de Archivos .TXT por Capa + Vista en Planta -->
+        <div class="card results-card">
+          <div class="results-header">
+            <h3>📥 3. Archivos .TXT Generados por Capa</h3>
+            <span class="badge" id="txtPointsCountBadge">0 puntos</span>
+          </div>
+
+          <p class="muted" style="font-size:0.84rem; margin-bottom:0.75rem;">
+            Cada archivo mantiene <strong>exactamente iguales el Nombre, Norte, Este y Descripción</strong>, y modifica
+            <strong>únicamente la Altura (Z)</strong> al nivel de esa capa.
+          </p>
+
+          <div id="txtLayerDownloadsContainer"
+            style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:0.9rem;">
+            <!-- Tarjetas de descarga por capa -->
+          </div>
+
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.9rem;">
+            <button type="button" class="btn btn-primary" style="flex:1;" id="btnTxtDownloadAllLayers" disabled>
+              📦 Descargar TODOS los .TXT (1 por capa)
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnTxtExportMasterCsv" disabled>
+              📊 Tabla Maestra Excel (CSV)
+            </button>
+          </div>
+
+          <!-- Gráfico Guía Sencillo de Niveles y Cotas del Paquete para no equivocarse -->
+          <div
+            style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+            <div style="font-size:0.84rem; color:var(--primary); font-weight:700;">
+              🧭 Guía Visual de Cotas (¿A qué nivel pertenece cada archivo .TXT?):
+            </div>
+            <select id="txtGuidePointSelect" class="select-input"
+              style="width:auto; min-width:170px; padding:0.25rem 0.5rem; font-size:0.8rem;">
+              <option value="0">Sin puntos cargados</option>
+            </select>
+          </div>
+          <div class="profile-preview" style="margin-bottom:0.85rem;">
+            <svg id="txtGuideSvg" viewBox="0 0 540 310" width="100%" height="310"></svg>
+          </div>
+
+          <!-- Vista previa en planta (N, E) de los puntos cargados -->
+          <div style="margin-bottom:0.35rem; font-size:0.84rem; color:var(--text-muted); font-weight:600;">
+            🗺️ Vista en Planta (Norte / Este) de los puntos cargados:
+          </div>
+          <div class="profile-preview" style="margin-bottom:0.75rem;">
+            <svg id="txtPlanSvg" viewBox="0 0 500 220" width="100%" height="220"></svg>
+          </div>
+
+          <!-- Vista previa del contenido exacto del .TXT -->
+          <div id="txtPreviewBox" class="interp-box hidden" style="padding:0.75rem; margin-bottom:0.75rem;">
+            <div class="saved-header" style="margin-bottom:0.4rem;">
+              <h4 id="txtPreviewTitle" style="margin-bottom:0; font-size:0.86rem;">Vista Previa .TXT</h4>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnTxtCopyPreview">📋 Copiar Texto</button>
+            </div>
+            <pre id="txtPreviewContent"
+              style="margin:0; max-height:160px; overflow:auto; background:var(--bg-input); padding:0.6rem; border-radius:6px; font-size:0.8rem; color:#e2e8f0; border:1px solid var(--border);"></pre>
+          </div>
+
+          <div class="save-bar" style="margin-top:0;">
+            <button type="button" class="btn btn-success full-width" id="btnSaveTxtProject" disabled>
+              💾 Guardar Nube de Puntos y Paquete en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 4: Tabla Editable de Puntos (Nombre, Norte, Este, Altura Z editable, Descripción y Cotas por Capa) -->
+      <div class="card procedure-card">
+        <div class="saved-header" style="margin-bottom:0.75rem;">
+          <div>
+            <h3>✏️ 4. Editor de Puntos y Alturas por Capa</h3>
+            <p class="muted">Podés editar cualquier <strong>Altura (Z)</strong>, coordenada o descripción en la tabla y
+              se recalculan todas las capas al instante.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnTxtAddManualPoint">
+            ➕ Agregar Punto Manual
+          </button>
+        </div>
+
+        <div id="txtPointsTableContainer" class="records-table-wrapper"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportTxtFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="txtHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 12: TALUDES DE RUTA Y SOBREANCHOS ==================== -->
+    <section id="view-talud-ruta" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromTr">← Volver al Submenú de la Carpeta</button>
+          <h2>Taludes de Ruta y Sobreanchos (Pie de Terraplén / Cabeza de Desmonte)</h2>
+          <p class="muted">Carpeta activa: <strong id="trFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <div class="calculator-layout" style="margin-bottom:1.25rem;">
+        <!-- Panel Izquierdo: Datos de la Ruta, Taludes Izq/Der y Cotas de Terreno -->
+        <div class="card">
+          <div class="saved-header" style="margin-bottom:0.65rem;">
+            <h3>🛣️ 1. Datos de la Sección de Ruta</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTrCopyLeftToRight"
+              title="Copiar configuración del lado izquierdo al derecho">
+              ⇄ Hacer Simétrico (Izq → Der)
+            </button>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="trLabel">Progresiva / Tramo de Ruta *</label>
+              <input type="text" id="trLabel" value="Prog. 0+100.00 — Terraplén Ruta (Talud 1:2)" />
+            </div>
+            <div class="form-group">
+              <label for="trCotaEje">Cota Proyecto en Eje (Rasante) [m] *</label>
+              <input type="number" id="trCotaEje" step="any" value="273.500" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="trStakeStep">Intervalo Estacas sobre Talud [m horiz.]</label>
+              <input type="number" id="trStakeStep" step="any" min="0.2" value="1.00" />
+            </div>
+            <div class="form-group">
+              <label for="trApplyPkg"
+                style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; margin-top:1.55rem;">
+                <input type="checkbox" id="trApplyPkg" checked
+                  style="width:16px; height:16px; accent-color:var(--primary);" />
+                <span>Calcular Sobreanchos por Capa del Paquete (71 cm)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- LADO IZQUIERDO -->
+          <div class="interp-box" style="padding:0.8rem; margin-bottom:0.85rem; border-left:3px solid #38bdf8;">
+            <h4 style="margin-bottom:0.55rem; font-size:0.9rem; color:#38bdf8;">⬅️ Lado Izquierdo (−)</h4>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap:0.55rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trCalzIzq">Semiancho Calz. [m]</label>
+                <input type="number" id="trCalzIzq" step="any" min="0" value="3.65" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trBombIzq">Bombeo / Peralte (%)</label>
+                <input type="number" id="trBombIzq" step="any" value="-2.0" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trBanqIzq">Ancho Banquina [m]</label>
+                <input type="number" id="trBanqIzq" step="any" min="0" value="2.50" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trPendBanqIzq">Pend. Banquina (%)</label>
+                <input type="number" id="trPendBanqIzq" step="any" value="-4.0" />
+              </div>
+            </div>
+            <div
+              style="display:grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap:0.55rem; margin-top:0.55rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trSobreExtraIzq">Sobreancho Extra [m]</label>
+                <input type="number" id="trSobreExtraIzq" step="any" min="0" value="0.50"
+                  title="Sobreancho de curva o compactación" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trTaludPresetIzq">Pendiente Talud (H:V)</label>
+                <select id="trTaludPresetIzq" class="select-input">
+                  <option value="1">1:1 (100%)</option>
+                  <option value="1.25">1:1.25 (80%)</option>
+                  <option value="1.5">1:1.5 (66.7%)</option>
+                  <option value="2" selected>1:2 (50%)</option>
+                  <option value="3">1:3 (33.3%)</option>
+                  <option value="4">1:4 (25%)</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trTaludHIzq">Relación H (1V : H)</label>
+                <input type="number" id="trTaludHIzq" step="any" min="0.1" value="2.0" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trTnIzq">Cota Terreno Pie [m]</label>
+                <input type="number" id="trTnIzq" step="any" value="271.800" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:0.5rem; margin-bottom:0;">
+              <label for="trTnSlopeIzq">Pendiente transversal del Terreno Natural Izq. (%) <small class="muted">(0 =
+                  horizontal en el pie)</small></label>
+              <input type="number" id="trTnSlopeIzq" step="any" value="0"
+                placeholder="Ej: 0 (horizontal), -5 (cae hacia afuera)" />
+            </div>
+          </div>
+
+          <!-- LADO DERECHO -->
+          <div class="interp-box" style="padding:0.8rem; margin-bottom:0.85rem; border-left:3px solid #f59e0b;">
+            <h4 style="margin-bottom:0.55rem; font-size:0.9rem; color:#f59e0b;">➡️ Lado Derecho (+)</h4>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap:0.55rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trCalzDer">Semiancho Calz. [m]</label>
+                <input type="number" id="trCalzDer" step="any" min="0" value="3.65" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trBombDer">Bombeo / Peralte (%)</label>
+                <input type="number" id="trBombDer" step="any" value="-2.0" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trBanqDer">Ancho Banquina [m]</label>
+                <input type="number" id="trBanqDer" step="any" min="0" value="2.50" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trPendBanqDer">Pend. Banquina (%)</label>
+                <input type="number" id="trPendBanqDer" step="any" value="-4.0" />
+              </div>
+            </div>
+            <div
+              style="display:grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap:0.55rem; margin-top:0.55rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trSobreExtraDer">Sobreancho Extra [m]</label>
+                <input type="number" id="trSobreExtraDer" step="any" min="0" value="0.50"
+                  title="Sobreancho de curva o compactación" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trTaludPresetDer">Pendiente Talud (H:V)</label>
+                <select id="trTaludPresetDer" class="select-input">
+                  <option value="1">1:1 (100%)</option>
+                  <option value="1.25">1:1.25 (80%)</option>
+                  <option value="1.5">1:1.5 (66.7%)</option>
+                  <option value="2" selected>1:2 (50%)</option>
+                  <option value="3">1:3 (33.3%)</option>
+                  <option value="4">1:4 (25%)</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trTaludHDer">Relación H (1V : H)</label>
+                <input type="number" id="trTaludHDer" step="any" min="0.1" value="2.0" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="trTnDer">Cota Terreno Pie [m]</label>
+                <input type="number" id="trTnDer" step="any" value="272.100" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:0.5rem; margin-bottom:0;">
+              <label for="trTnSlopeDer">Pendiente transversal del Terreno Natural Der. (%) <small class="muted">(0 =
+                  horizontal en el pie)</small></label>
+              <input type="number" id="trTnSlopeDer" step="any" value="0"
+                placeholder="Ej: 0 (horizontal), -5 (cae hacia afuera)" />
+            </div>
+          </div>
+
+          <div id="trCalcError" class="alert-error hidden"></div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="btnTrResetDefault">Restaurar Ejemplo</button>
+            <button type="button" class="btn btn-primary" id="btnCalcTaludRuta">⚡ Calcular Taludes y
+              Sobreanchos</button>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Métricas Resumen + Sobreanchos por Capa del Paquete -->
+        <div class="card results-card">
+          <div class="results-header">
+            <h3>📐 2. Resumen de Taludes y Chaflanes</h3>
+            <span id="trTypeBadge" class="direction-badge up">Terraplén</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box highlight-blue">
+              <span class="metric-label">⬅️ Pie / Chaflán Izq. (Dist. Eje)</span>
+              <span class="metric-value" id="resTrPieIzq" style="font-size:1.1rem;">—</span>
+            </div>
+            <div class="metric-box highlight">
+              <span class="metric-label">➡️ Pie / Chaflán Der. (Dist. Eje)</span>
+              <span class="metric-value" id="resTrPieDer" style="font-size:1.1rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">⬅️ Hombro Izq. (Cota / Dist.)</span>
+              <span class="metric-value" id="resTrHombroIzq" style="font-size:0.95rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">➡️ Hombro Der. (Cota / Dist.)</span>
+              <span class="metric-value" id="resTrHombroDer" style="font-size:0.95rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Ancho Total de Ocupación (Pie a Pie)</span>
+              <span class="metric-value" id="resTrAnchoTotal" style="font-size:1.1rem;">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Altura / Proyección de Talud</span>
+              <span class="metric-value" id="resTrAltProy" style="font-size:0.92rem;">—</span>
+            </div>
+          </div>
+
+          <!-- Tabla rápida de Sobreanchos por Capa del Paquete Estructural -->
+          <div style="margin-bottom:0.4rem; font-size:0.86rem; color:var(--primary); font-weight:700;">
+            🧱 Sobreanchos de Plataforma por Capa del Paquete (según Talud H:V):
+          </div>
+          <div id="trOverwidthTableBox" class="records-table-wrapper" style="margin-bottom:0.9rem;"></div>
+
+          <div class="save-bar" style="margin-top:0;">
+            <button type="button" class="btn btn-success full-width" id="btnSaveTaludRuta">
+              💾 Guardar Cálculo de Taludes y Sobreanchos en la carpeta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plano Transversal de Ruta con Taludes y Sobreanchos -->
+      <div class="card procedure-card" style="margin-bottom:1.25rem;">
+        <div class="saved-header">
+          <div>
+            <h3>Plano Acotado de Ruta, Taludes y Sobreanchos</h3>
+            <p class="muted">Vista transversal con calzada, banquinas, sobreanchos de capas, taludes izquierdo/derecho y
+              distancia exacta a los pies de talud.</p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportTrPdf">
+              📄 PDF de Taludes y Sobreanchos
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnOpenTrLevelingSheet">
+              📐 Planilla Nivelación c/PF (PDF)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportTrSingleCsv">
+              📥 Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-preview" style="padding:0.75rem; margin-bottom:1.15rem; overflow-x:auto;">
+          <svg id="trProfileSvg" viewBox="0 0 980 430" width="100%" height="430" style="min-width:760px;"></svg>
+        </div>
+
+        <h4 style="margin-bottom:0.65rem; color:var(--primary);">Planilla de Replanteo — Puntos Clave y Estacas
+          Intermedias sobre el Talud</h4>
+        <div id="trStakesTableContainer" class="records-table-wrapper" style="margin-bottom:1.25rem;"></div>
+
+        <h4 style="margin-bottom:0.65rem; color:var(--primary);">Procedimiento Matemático Paso a Paso</h4>
+        <div id="trProcedureStepsContainer" class="proc-steps-grid"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportTrFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="trHistoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 13: CÁLCULO DE CÁMARAS Y CAÑOS (COLECTOR PLUVIAL) ==================== -->
+    <section id="view-pipe-line" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromPl">← Volver al Submenú de la Carpeta</button>
+          <h2>Cálculo de Cámaras y Caños — Cotas de Lomo, Solera, Tapadas y Excavación</h2>
+          <p class="muted">Carpeta activa: <strong id="plFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <!-- Configuración de Caño, Paquete y Tapada Inicial -->
+      <div class="card" style="margin-bottom:1.25rem; border-color:rgba(56, 189, 248, 0.45);">
+        <div class="saved-header" style="margin-bottom:0.75rem;">
+          <div>
+            <h3 style="margin-bottom:0.15rem;">🕳️ 1. Configuración del Colector (Caño Ø 1200 mm / Paquete / Tapada
+              Inicial)</h3>
+            <p class="muted" style="font-size:0.84rem;">
+              Ya viene precargado tu colector completo de <strong>9 Cámaras: Cám. 1 (0+460.11) a Cám. 9 (0+824.00 — 363.89 m)</strong> con caño <strong>Ø 1200 mm</strong>, tapada inicial de <strong>60 cm desde TN</strong> y pendiente <strong>0.15%</strong>.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPlResetDefault">
+            ↩️ Restaurar 9 Cámaras (0+460.11 a 0+824.00)
+          </button>
+        </div>
+
+        <div
+          style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:0.75rem; margin-bottom:0.75rem;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plLabel">Nombre del Colector / Obra *</label>
+            <input type="text" id="plLabel" value="Colector Pluvial Ø 1200 mm — 9 Cámaras (0+460.11 a 0+824.00 — 363.89 m)" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plPipeDiamMm">Diámetro Interior Caño Ø [mm]</label>
+            <select id="plPipeDiamMm" class="select-input">
+              <option value="1200" selected>Caño Ø 1200 mm (1.20 m)</option>
+              <option value="450">Caño Ø 450 mm (0.45 m)</option>
+              <option value="400">Caño Ø 400 mm (0.40 m)</option>
+              <option value="500">Caño Ø 500 mm (0.50 m)</option>
+              <option value="600">Caño Ø 600 mm (0.60 m)</option>
+              <option value="800">Caño Ø 800 mm (0.80 m)</option>
+              <option value="1000">Caño Ø 1000 mm (1.00 m)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plPipeWallMm">Espesor Pared Caño [mm]</label>
+            <input type="number" id="plPipeWallMm" step="any" min="0" value="120" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plBeddingCm">Cama de Asiento [cm]</label>
+            <input type="number" id="plBeddingCm" step="any" min="0" value="15" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plPkgCm">Paquete Estructural [cm]</label>
+            <input type="number" id="plPkgCm" step="any" min="0" value="71" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:0.75rem;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plInitTapadaCm">Tapada Inicial en Cámara 1 [cm]</label>
+            <input type="number" id="plInitTapadaCm" step="any" min="0" value="60" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plTapadaRef">Tapada Inicial medida desde:</label>
+            <select id="plTapadaRef" class="select-input">
+              <option value="tn" selected>Terreno Natural (TN) → Lomo Caño</option>
+              <option value="asfalto">Asfalto Terminado → Lomo Caño</option>
+              <option value="subrasante">Fondo Sub-rasante → Lomo Caño</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plFlowDir">Sentido de la Pendiente del Caño</label>
+            <select id="plFlowDir" class="select-input">
+              <option value="down" selected>▼ En Bajada desde Cám. 1 (−%)</option>
+              <option value="up">▲ En Subida desde Cám. 1 (+%)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plMinTapadaCm">Alerta Tapada Mín. desde TN [cm]</label>
+            <input type="number" id="plMinTapadaCm" step="any" min="0" value="60" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Plano Longitudinal de Cámaras, Caño y Tapadas + Métricas Resumen -->
+      <div class="card procedure-card" style="margin-bottom:1.25rem;">
+        <div class="saved-header">
+          <div>
+            <h3>Plano Longitudinal de Cámaras, Caño y Tapadas</h3>
+            <p class="muted">Visualización del caño entre cámaras con cota de asfalto, sub-rasante (−71 cm), terreno
+              natural, tapadas y excavación.</p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportPlPdf">
+              📄 PDF del Colector (Plano + Planilla)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnOpenPlLevelingSheet">
+              📐 Planilla Nivelación Solera c/PF (PDF)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportPlSingleCsv">
+              📥 Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="metrics-grid"
+          style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); margin-bottom:1rem;">
+          <div class="metric-box highlight">
+            <span class="metric-label">Longitud Total Colector</span>
+            <span class="metric-value" id="resPlTotalLen" style="font-size:1.1rem;">—</span>
+          </div>
+          <div class="metric-box highlight-blue">
+            <span class="metric-label">Cám. 1: Lomo / Solera</span>
+            <span class="metric-value" id="resPlStartCotas" style="font-size:0.98rem;">—</span>
+          </div>
+          <div class="metric-box highlight-blue">
+            <span class="metric-label">Últ. Cám.: Lomo / Solera</span>
+            <span class="metric-value" id="resPlEndCotas" style="font-size:0.98rem;">—</span>
+          </div>
+          <div class="metric-box highlight">
+            <span class="metric-label">🎯 Tapada desde TN (Últ. Cám.)</span>
+            <span class="metric-value" id="resPlEndTapadaTn" style="font-size:1.15rem;">—</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Tapada desde Asfalto (Últ. Cám.)</span>
+            <span class="metric-value" id="resPlEndTapadaAsf" style="font-size:1.05rem;">—</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Control de Tapada Mínima</span>
+            <span class="metric-value" id="resPlTapadaCheck" style="font-size:0.95rem;">—</span>
+          </div>
+        </div>
+
+        <div class="profile-preview" style="padding:0.75rem; margin-bottom:1rem; overflow-x:auto;">
+          <svg id="plProfileSvg" viewBox="0 0 1160 575" width="100%" height="575" style="min-width:900px;"></svg>
+        </div>
+
+        <div class="save-bar" style="margin-top:0;">
+          <button type="button" class="btn btn-success full-width" id="btnSavePipeLine">
+            💾 Guardar Cálculo de Cámaras y Caños en la carpeta
+          </button>
+        </div>
+      </div>
+
+      <!-- Perfiles Transversales Automáticos por Cámara (Eje + Bombeo a los Costados + Caño Ø 1200 + Tapadas) -->
+      <div class="card procedure-card" style="margin-bottom:1.25rem; border-color:rgba(245, 158, 11, 0.45);">
+        <div class="saved-header" style="margin-bottom:0.75rem;">
+          <div>
+            <h3>📐 Perfiles Transversales por Cámara (Eje, Costados con Bombeo, Paquete, Caño y Tapadas)</h3>
+            <p class="muted" style="font-size:0.84rem;">
+              Calcula automáticamente las cotas de ambos bordes/cordones aplicando el bombeo desde el eje de asfalto terminado, el paquete estructural de 71 cm, el caño Ø 1200 mm y todas las tapadas de cada cámara.
+            </p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPlCsPrev">◀ Anterior</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPlCsNext">Siguiente ▶</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportPlCsOnePdf">📄 PDF Esta Cámara</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportPlCsAllPdf">📚 PDF Todas las Cámaras</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap:0.75rem; margin-bottom:0.85rem;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plCsSelectChamber">Elegir Cámara a Graficar</label>
+            <select id="plCsSelectChamber" class="select-input"></select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plCsHalfWidth">Semiancho a cada costado [m]</label>
+            <input type="number" id="plCsHalfWidth" step="any" min="0.5" value="6.00" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plCsCrossSlopePct">Bombeo / Pend. a costados (%) <small class="muted">(2% = 0.02)</small></label>
+            <input type="number" id="plCsCrossSlopePct" step="any" value="2.0" />
+          </div>
+        </div>
+
+        <div class="profile-preview" style="padding:0.75rem; margin-bottom:1rem; overflow-x:auto;">
+          <svg id="plCrossSectionSvg" viewBox="0 0 980 435" width="100%" height="435" style="min-width:760px;"></svg>
+        </div>
+
+        <div id="plCsSummaryTableBox" class="records-table-wrapper"></div>
+      </div>
+
+      <!-- Planilla de Estacas Intermedias y Nivelación para Caños de 6 m (3 estacas por caño) -->
+      <div class="card procedure-card" style="margin-bottom:1.25rem; border-color:rgba(16, 185, 129, 0.45);">
+        <div class="saved-header" style="margin-bottom:0.75rem;">
+          <div>
+            <h3>📏 Planilla de Estacas y Nivelación de Excavación (Caños de 6 m — 3 Estacas por Caño)</h3>
+            <p class="muted" style="font-size:0.84rem;">
+              Interpola automáticamente cada estaca a lo largo de las 9 cámaras (Inicio, Centro y Fin de cada caño de 6 m), indicando <strong>a qué cota bajar</strong> y <strong>cuánto excavar desde el Terreno Natural</strong>.
+            </p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnPlStakesLevelingPdf">
+              📐 Planilla Nivelación c/Punto Fijo (PDF)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPlStakesDirectPdf">
+              📄 PDF Tabla de Estacas y Bajadas
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPlStakesCsv">
+              📥 Exportar Estacas CSV
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap:0.75rem; margin-bottom:0.85rem;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plStakePipeLen">Largo de cada Caño [m]</label>
+            <input type="number" id="plStakePipeLen" step="any" min="0.5" value="6.00" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plStakesPerPipe">Estacas por Caño</label>
+            <select id="plStakesPerPipe" class="select-input">
+              <option value="3" selected>3 estacas por caño (cada 3.00 m: Inicio, Centro, Fin)</option>
+              <option value="4">4 estacas por caño (cada 2.00 m)</option>
+              <option value="2">2 estacas / Solo juntas (cada 6.00 m)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plStakeTargetLevel">Nivel a Replantear en Nivelación (PF/PV)</label>
+            <select id="plStakeTargetLevel" class="select-input">
+              <option value="zanja" selected>Fondo de Zanja (para excavadora)</option>
+              <option value="base">Base Exterior Caño (sobre cama de asiento)</option>
+              <option value="solera">Solera / Caño Abajo (control caño apoyado)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plStakeTramoFilter">Filtrar por Tramo</label>
+            <select id="plStakeTramoFilter" class="select-input">
+              <option value="ALL" selected>Todo el recorrido (9 Cámaras)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="plStakesSummaryBar" class="puntual-result" style="margin-bottom:0.85rem; font-size:0.88rem;"></div>
+
+        <!-- Dibujo Guía Visual: Dónde queda Fondo de Zanja, Base Exterior, Solera, Lomo y Fondo de Cámara -->
+        <div class="profile-preview" style="padding:0.65rem; margin-bottom:0.9rem; overflow-x:auto;">
+          <svg id="plGuideDiagramSvg" viewBox="0 0 960 320" width="100%" height="320" style="min-width:740px;"></svg>
+        </div>
+
+        <div id="plStakesTableBox" class="records-table-wrapper" style="max-height:420px; overflow-y:auto;"></div>
+      </div>
+
+      <!-- Informe Técnico de Obra y Observaciones (PDF Formal con Firmas) -->
+      <div class="card procedure-card" style="margin-bottom:1.25rem; border-color:rgba(168, 85, 247, 0.5);">
+        <div class="saved-header" style="margin-bottom:0.75rem;">
+          <div>
+            <h3>📋 Informe Técnico de Obra, Alertas y Observaciones (PDF Formal)</h3>
+            <p class="muted" style="font-size:0.84rem;">
+              Genera automáticamente un informe técnico completo con los datos de tus 9 cámaras, alertas detectadas (tapada mínima, excavaciones profundas), criterios de replanteo, plano, planilla y cuadro de firmas.
+            </p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPlRegenObs">
+              🔄 Actualizar Observaciones Automáticas
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnPlGenerateReportPdf">
+              📄 Generar Informe Técnico Completo (PDF)
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap:0.75rem; margin-bottom:0.85rem;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plRepObra">Nombre de la Obra / Proyecto</label>
+            <input type="text" id="plRepObra" value="Obra Vial y Desagüe Pluvial — Colector Ø 1200 mm" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plRepResponsable">Topógrafo / Responsable Técnico</label>
+            <input type="text" id="plRepResponsable" placeholder="Ej: Jony / Topografía" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plRepInspector">Inspección / Dirección de Obra</label>
+            <input type="text" id="plRepInspector" placeholder="Ej: Ing. Inspector" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="plRepEquipo">Instrumental Utilizado</label>
+            <input type="text" id="plRepEquipo" value="Nivel Óptico / Estación Total / GPS RTK" />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.8rem;">
+          <label for="plRepAutoObs">Observaciones Técnicas y Alertas Detectadas (podés editarlas libremente)</label>
+          <textarea
+            id="plRepAutoObs"
+            rows="6"
+            style="width:100%; background:var(--bg-input); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:0.65rem 0.8rem; font-family:inherit; font-size:0.87rem; line-height:1.45;"
+          ></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.65rem;">
+          <label for="plRepExtraNotes">Notas Adicionales de Campo (opcional: napa, interferencias, clima, pedidos de inspección)</label>
+          <textarea
+            id="plRepExtraNotes"
+            rows="3"
+            style="width:100%; background:var(--bg-input); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:0.65rem 0.8rem; font-family:inherit; font-size:0.87rem; line-height:1.45;"
+            placeholder="Ej: Se verificó presencia de humedad en zanja a partir de la Prog. 0+662.36. Se recomienda entibamiento en tramos con excavación mayor a 2.50 m..."
+          ></textarea>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:1rem; font-size:0.86rem;">
+          <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+            <input type="checkbox" id="plRepIncludeChart" checked style="width:15px; height:15px; accent-color:var(--primary);" />
+            <span>Incluir Plano Longitudinal de Cámaras</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+            <input type="checkbox" id="plRepIncludeGuide" checked style="width:15px; height:15px; accent-color:var(--accent-blue);" />
+            <span>Incluir Dibujo Guía de Zanja y Cámara</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+            <input type="checkbox" id="plRepIncludeStakesSummary" checked style="width:15px; height:15px; accent-color:#10b981;" />
+            <span>Incluir Cómputo de Caños de 6 m y Criterios de Replanteo</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Editor de Cámaras (Tramos) -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div class="saved-header" style="margin-bottom:0.65rem;">
+          <div>
+            <h3>✏️ 2. Cámaras y Tramos del Colector</h3>
+            <p class="muted" style="font-size:0.84rem;">Editá cualquier distancia, cota o pendiente (%) en la tabla, o
+              agregá Cámara 3, Cámara 4... abajo.</p>
+          </div>
+          <span class="badge" id="plChambersCountBadge">2 cámaras</span>
+        </div>
+
+        <div id="plChambersList" class="records-table-wrapper" style="margin-bottom:1rem;"></div>
+
+        <!-- Formulario para agregar una nueva cámara aguas abajo -->
+        <div class="interp-box" style="padding:0.9rem;">
+          <h4 style="margin-bottom:0.55rem; font-size:0.9rem;">➕ Agregar Siguiente Cámara</h4>
+          <div
+            style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:0.6rem; align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="plNewName">Nombre Cámara</label>
+              <input type="text" id="plNewName" placeholder="Ej: Cámara 3" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="plNewDistSeg">Progresiva Real [m] *</label>
+              <input type="number" id="plNewDistSeg" step="any" min="0" placeholder="Ej: 630.00" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="plNewAsfalto">Cota Asfalto [m] *</label>
+              <input type="number" id="plNewAsfalto" step="any" placeholder="Ej: 273.350" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="plNewTn">Cota Terreno Nat. [m] *</label>
+              <input type="number" id="plNewTn" step="any" placeholder="Ej: 272.580" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="plNewSlopePct">Pendiente Caño (%) *</label>
+              <input type="number" id="plNewSlopePct" step="any" min="0" value="0.15" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="plNewStepCm">Escalón en Cám. [cm]</label>
+              <input type="number" id="plNewStepCm" step="any" min="0" value="0" />
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddPlChamber">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Planilla Completa de Cotas de Cámaras, Caños y Tapadas -->
+      <div class="card procedure-card">
+        <h3 style="margin-bottom:0.75rem;">Planilla Completa por Cámara (Asfalto, Sub-rasante, TN, Lomo, Solera, Tapadas
+          y Excavación)</h3>
+        <div id="plTableContainer" class="records-table-wrapper" style="margin-bottom:1.25rem;"></div>
+
+        <h4 style="margin-bottom:0.65rem; color:var(--primary);">Procedimiento Matemático Paso a Paso</h4>
+        <div id="plProcedureStepsContainer" class="proc-steps-grid"></div>
+      </div>
+
+      <!-- Historial de cálculos en esta carpeta -->
+      <div class="card history-card">
+        <div class="saved-header">
+          <h3>Cálculos Guardados en esta Carpeta</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnExportPlFolderCsv">
+            📥 Exportar Resumen CSV (Excel)
+          </button>
+        </div>
+        <div id="plHistoryTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: VER FICHA COMPLETA GUARDADA ==================== -->
+  <div id="recordDetailModal" class="modal-backdrop hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="modalTaskBadge">Pendiente con Cotas</span>
+          <h3 id="modalRecordTitle" style="margin-top:0.35rem;">Detalle del Cálculo</h3>
+          <p class="muted" id="modalRecordMeta"></p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btnCloseModal" title="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body" id="modalRecordBody">
+        <!-- Se inyecta todo el procedimiento, métricas y tabla de cotas guardadas -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnExportSingleRecordCsv">
+          📥 Exportar esta Ficha y sus Cotas (CSV)
+        </button>
+        <button type="button" class="btn btn-success" id="btnOpenLevelingFromModal">
+          📄 Planilla de Nivelación de Terreno (PDF)
+        </button>
+        <button type="button" class="btn btn-primary" id="btnLoadRecordIntoCalc">
+          🔄 Cargar estos datos en la Calculadora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PLANILLA DE NIVELACIÓN DE TERRENO (PDF) ==================== -->
+  <div id="levelingSheetModal" class="modal-backdrop hidden">
+    <div class="modal-content modal-xl">
+      <div class="modal-header">
+        <div>
+          <span class="badge">Nivelación y Replanteo en Terreno</span>
+          <h3 id="levelingModalTitle" style="margin-top:0.35rem;">Planilla de Nivelación de Terreno</h3>
+          <p class="muted" id="levelingModalSubtitle">Configurá el Punto Fijo y Plano Visual para calcular cuánto subir
+            o bajar en el terreno y generar el PDF.</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btnCloseLevelingModal" title="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Configuración de Punto Fijo y Plano Visual -->
+        <div class="interp-box">
+          <h4>Datos de Arranque del Nivel (Punto Fijo y Plano Visual)</h4>
+          <div class="leveling-config-grid">
+            <div class="form-group">
+              <label for="lvlPuntoFijo">Valor de Punto Fijo (Cota PF) [m]</label>
+              <input type="number" id="lvlPuntoFijo" step="any" placeholder="Ej: 100.000" />
+            </div>
+            <div class="form-group">
+              <label for="lvlLecturaAtras">Lectura Atrás sobre PF (L+) [m]</label>
+              <input type="number" id="lvlLecturaAtras" step="any" placeholder="Ej: 1.450" value="1.500" />
+            </div>
+            <div class="form-group">
+              <label for="lvlPlanoVisual">Plano Visual (PV = PF + L+) [m]</label>
+              <input type="number" id="lvlPlanoVisual" step="any" placeholder="Ej: 101.450" />
+            </div>
+          </div>
+          <p class="muted" style="font-size:0.83rem; margin-top:0.35rem;">
+            💡 <strong>Fórmulas en terreno:</strong> Plano Visual (PV) = Cota PF + Lectura Atrás &nbsp;|&nbsp;
+            Cota Terreno = PV − Lectura Terreno &nbsp;|&nbsp;
+            <strong>Subir (+) / Bajar (−)</strong> = Cota Calculada − Cota Terreno.
+          </p>
+        </div>
+
+        <!-- Tabla interactiva de nivelación -->
+        <div id="levelingTableWrapper" class="records-table-wrapper">
+          <!-- Renderizado por JS -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCloseLevelingFooter">
+          Cerrar
+        </button>
+        <button type="button" class="btn btn-primary" id="btnPrintLevelingPdf">
+          📄 Generar / Guardar Planilla en PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

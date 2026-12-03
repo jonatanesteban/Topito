@@ -2251,7 +2251,7 @@ function getDefaultPipeWallMm(diamMm) {
     600: 65,
     800: 85,
     1000: 100,
-    1200: 120,
+    1200: 100,
   };
   return map[diamMm] || Math.round(diamMm * 0.1);
 }
@@ -10543,7 +10543,7 @@ document.addEventListener('DOMContentLoaded', () => {
     plState.chambers = JSON.parse(JSON.stringify(PL_DEFAULT_CHAMBERS));
     document.getElementById('plLabel').value = 'Colector Pluvial Ø 1200 mm por Cordón — 9 Cámaras (0+460.11 a 0+824.00)';
     document.getElementById('plPipeDiamMm').value = '1200';
-    document.getElementById('plPipeWallMm').value = '120';
+    document.getElementById('plPipeWallMm').value = '100';
     document.getElementById('plBeddingCm').value = '15';
     document.getElementById('plPkgCm').value = '71';
     document.getElementById('plInitTapadaCm').value = '60';
@@ -11671,7 +11671,7 @@ document.addEventListener('DOMContentLoaded', () => {
       plState.id = rec.id;
       document.getElementById('plLabel').value = rec.label || '';
       document.getElementById('plPipeDiamMm').value = String(rec.diamMm || 1200);
-      document.getElementById('plPipeWallMm').value = rec.wallMm !== undefined ? rec.wallMm : 120;
+      document.getElementById('plPipeWallMm').value = rec.wallMm !== undefined ? rec.wallMm : 100;
       document.getElementById('plBeddingCm').value = rec.beddingCm !== undefined ? rec.beddingCm : 15;
       document.getElementById('plPkgCm').value = rec.pkgCm !== undefined ? rec.pkgCm : 71;
       document.getElementById('plInitTapadaCm').value = rec.initTapadaCm !== undefined ? rec.initTapadaCm : 60;

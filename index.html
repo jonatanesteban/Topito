@@ -3,9 +3,16 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TOPITO" />
   <title>TOPITO - Sistema de Topografía</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="topito-icon.svg" />
   <link rel="icon" type="image/x-icon" href="topito.ico" />
+  <link rel="apple-touch-icon" href="topito-icon.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 
@@ -28,6 +35,15 @@
     <nav class="breadcrumb" id="breadcrumb">
       <!-- Renderizado dinámicamente -->
     </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleMobileMode" title="Cambiar entre vista normal y vista compacta para celular en campo">
+        📱 Vista Celular
+      </button>
+      <button type="button" class="btn btn-primary btn-sm hidden" id="btnInstallPwa" title="Instalar TOPITO en tu celular para usarlo sin internet">
+        📲 Instalar App
+      </button>
+    </div>
   </header>
 
   <main class="container">
@@ -1766,7 +1782,7 @@
             <label for="lpPipeDiamMm">Diámetro del Caño Ø [mm]</label>
             <select id="lpPipeDiamMm" class="select-input">
               <option value="450" selected>Ø 450 mm (Pared 50 mm)</option>
-              <option value="1200">Ø 1200 mm (Pared 120 mm)</option>
+              <option value="1200">Ø 1200 mm (Pared 100 mm — Ø ext 1.40 m)</option>
               <option value="400">Ø 400 mm (Pared 45 mm)</option>
               <option value="500">Ø 500 mm (Pared 55 mm)</option>
               <option value="600">Ø 600 mm (Pared 65 mm)</option>
@@ -2494,8 +2510,8 @@
             </select>
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label for="plPipeWallMm">Espesor Pared Caño [mm]</label>
-            <input type="number" id="plPipeWallMm" step="any" min="0" value="120" />
+            <label for="plPipeWallMm">Espesor Pared Caño [mm] <small class="muted">(100 = Ø ext 1.40 m)</small></label>
+            <input type="number" id="plPipeWallMm" step="any" min="0" value="100" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="plBeddingCm">Cama de Asiento [cm]</label>
@@ -2931,6 +2947,48 @@
   </div>
 
   <script src="app.js"></script>
+  <script>
+    (function () {
+      // Modo Vista Celular / Campo (manual o automático en pantallas chicas)
+      const btnMode = document.getElementById('btnToggleMobileMode');
+      const savedMode = localStorage.getItem('topito_mobile_mode');
+      function applyMobileMode(on) {
+        document.body.classList.toggle('mobile-mode', on);
+        if (btnMode) {
+          btnMode.textContent = on ? '💻 Vista PC' : '📱 Vista Celular';
+        }
+      }
+      if (savedMode === '1') applyMobileMode(true);
+      if (btnMode) {
+        btnMode.addEventListener('click', () => {
+          const next = !document.body.classList.contains('mobile-mode');
+          applyMobileMode(next);
+          localStorage.setItem('topito_mobile_mode', next ? '1' : '0');
+        });
+      }
+
+      // PWA: Service Worker para uso Offline en campo + botón Instalar App
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      let deferredPrompt = null;
+      const btnInstall = document.getElementById('btnInstallPwa');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (btnInstall) btnInstall.classList.remove('hidden');
+      });
+      if (btnInstall) {
+        btnInstall.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          btnInstall.classList.add('hidden');
+        });
+      }
+    })();
+  </script>
 </body>
 
 </html>

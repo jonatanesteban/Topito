@@ -1,0 +1,25 @@
+{
+  "name": "TOPITO — Asistente de Topografía",
+  "short_name": "TOPITO",
+  "description": "Sistema de Topografía para obra: pendientes, nivelación, perfiles, taludes, cámaras y caños.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "topito-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "topito.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

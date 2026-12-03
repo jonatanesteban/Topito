@@ -7409,16 +7409,17 @@ function exportTaludRutaCsv(recordObj) {
 }
 
 // -------------------- Vista 13: Cálculo de Cámaras y Caños (Colector Pluvial / Cloacal) --------------------
+// Cotas de Asfalto Terminado ya trasladadas al CORDÓN (−2.67% en 6.00 m = −0.160 m respecto al Eje)
 const PL_DEFAULT_CHAMBERS = [
-  { name: 'Cámara 1', prog: 460.11, asfalto: 273.238, tn: 272.454, slopePct: 0, stepCm: 0 },
-  { name: 'Cámara 2', prog: 501.18, asfalto: 273.3, tn: 272.516, slopePct: 0.15, stepCm: 0 },
-  { name: 'Cámara 3', prog: 549.02, asfalto: 273.468, tn: 272.745, slopePct: 0.15, stepCm: 0 },
-  { name: 'Cámara 4', prog: 584.82, asfalto: 273.672, tn: 272.988, slopePct: 0.15, stepCm: 0 },
-  { name: 'Cámara 5', prog: 662.36, asfalto: 273.591, tn: 272.99, slopePct: 0.15, stepCm: 0 },
-  { name: 'Cámara 6', prog: 675.0, asfalto: 273.488, tn: 272.802, slopePct: 0.15, stepCm: 0 },
-  { name: 'Cámara 7', prog: 730.85, asfalto: 273.245, tn: 272.43, slopePct: 0.15, stepCm: 0 },
-  { name: 'Cámara 8', prog: 791.0, asfalto: 273.052, tn: 271.835, slopePct: 0.15, stepCm: 0 },
-  { name: 'Cámara 9', prog: 824.0, asfalto: 273.121, tn: 271.976, slopePct: 0.15, stepCm: 0 },
+  { name: 'Cámara 1', prog: 460.11, asfalto: 273.078, tn: 272.494, slopePct: 0, stepCm: 0 },
+  { name: 'Cámara 2', prog: 501.18, asfalto: 273.14, tn: 272.516, slopePct: 0.15, stepCm: 0 },
+  { name: 'Cámara 3', prog: 549.02, asfalto: 273.308, tn: 272.745, slopePct: 0.15, stepCm: 0 },
+  { name: 'Cámara 4', prog: 584.82, asfalto: 273.512, tn: 272.988, slopePct: 0.15, stepCm: 0 },
+  { name: 'Cámara 5', prog: 662.36, asfalto: 273.431, tn: 272.99, slopePct: 0.15, stepCm: 0 },
+  { name: 'Cámara 6', prog: 675.0, asfalto: 273.328, tn: 272.802, slopePct: 0.15, stepCm: 0 },
+  { name: 'Cámara 7', prog: 730.85, asfalto: 273.085, tn: 272.43, slopePct: 0.15, stepCm: 0 },
+  { name: 'Cámara 8', prog: 791.0, asfalto: 272.892, tn: 271.835, slopePct: 0.15, stepCm: 0 },
+  { name: 'Cámara 9', prog: 824.0, asfalto: 272.961, tn: 271.976, slopePct: 0.15, stepCm: 0 },
 ];
 
 const plState = {
@@ -10521,7 +10522,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnPlResetDefault').addEventListener('click', () => {
     plState.id = 'calc_' + Date.now();
     plState.chambers = JSON.parse(JSON.stringify(PL_DEFAULT_CHAMBERS));
-    document.getElementById('plLabel').value = 'Colector Pluvial Ø 1200 mm — 9 Cámaras (0+460.11 a 0+824.00 — 363.89 m)';
+    document.getElementById('plLabel').value = 'Colector Pluvial Ø 1200 mm por Cordón — 9 Cámaras (0+460.11 a 0+824.00)';
     document.getElementById('plPipeDiamMm').value = '1200';
     document.getElementById('plPipeWallMm').value = '120';
     document.getElementById('plBeddingCm').value = '15';

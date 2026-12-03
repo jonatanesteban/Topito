@@ -8134,20 +8134,23 @@ function renderPlSelectedCrossSection() {
   const idx = Math.min(Math.max(0, parseInt(sel.value, 10) || 0), calc.rows.length - 1);
   const row = calc.rows[idx];
   const halfW = Math.max(0.5, parseFloat(document.getElementById('plCsHalfWidth').value) || 6.0);
-  const slopePct = Math.abs(parseFloat(document.getElementById('plCsCrossSlopePct').value) || 2.0);
+  const slopePct = Math.abs(parseFloat(document.getElementById('plCsCrossSlopePct').value) || 2.67);
+  const pipePos = document.getElementById('plCsPipePos') ? document.getElementById('plCsPipePos').value : 'right';
 
-  drawPlCrossSectionSvg(calc, row, halfW, slopePct, document.getElementById('plCrossSectionSvg'));
-  renderPlCrossSectionTable(calc, row, halfW, slopePct, document.getElementById('plCsSummaryTableBox'));
+  drawPlCrossSectionSvg(calc, row, halfW, slopePct, document.getElementById('plCrossSectionSvg'), pipePos);
+  renderPlCrossSectionTable(calc, row, halfW, slopePct, document.getElementById('plCsSummaryTableBox'), pipePos);
 }
 
-function drawPlCrossSectionSvg(calc, row, halfW, slopePct, svgEl) {
+function drawPlCrossSectionSvg(calc, row, halfW, slopePct, svgEl, pipePosArg) {
   const svg = svgEl || document.getElementById('plCrossSectionSvg');
   if (!svg || !calc || !row) return;
 
+  const pipePos = pipePosArg || (document.getElementById('plCsPipePos') ? document.getElementById('plCsPipePos').value : 'right');
+  const isSidePipe = pipePos === 'right' || pipePos === 'left';
   const dropSideM = halfW * (slopePct / 100);
-  const zAsfEje = row.asfalto;
-  const zAsfSide = zAsfEje - dropSideM;
-  const zSubEje = row.subrasante;
+  // Si el caño va por el cordón, row.asfalto es la cota en el cordón y el eje está +dropSideM más arriba
+  const zAsfSide = isSidePipe ? row.asfalto : row.asfalto - dropSideM;
+  const zAsfEje = isSidePipe ? row.asfalto + dropSideM : row.asfalto;
   const zSubSide = zAsfSide - calc.pkgCm / 100;
   const zTn = row.tn;
   const diamIntM = calc.diamMm / 1000;
@@ -8170,11 +8173,18 @@ function drawPlCrossSectionSvg(calc, row, halfW, slopePct, svgEl) {
   const xLeft = mapX(-halfW);
   const xZero = mapX(0);
   const xRight = mapX(halfW);
+  const pipeXCenter = pipePos === 'right' ? xRight : pipePos === 'left' ? xLeft : xZero;
+  const posLabel =
+    pipePos === 'right'
+      ? `Cordón Der. (+${halfW.toFixed(2)} m)`
+      : pipePos === 'left'
+        ? `Cordón Izq. (−${halfW.toFixed(2)} m)`
+        : 'Eje Central (0.00 m)';
 
   let html = `
     <!-- Título y datos de la Cámara -->
-    <text x="16" y="20" text-anchor="start" fill="#f8fafc" font-size="12" font-weight="bold">
-      PERFIL TRANSVERSAL — ${escapeHtml(row.name)} (${row.progresiva})  |  Caño Ø ${calc.diamMm} mm  |  Bombeo: −${slopePct.toFixed(2)}% (−${(dropSideM * 100).toFixed(1)} cm en ${halfW.toFixed(2)} m)
+    <text x="16" y="20" text-anchor="start" fill="#f8fafc" font-size="11.5" font-weight="bold">
+      PERFIL TRANSVERSAL — ${escapeHtml(row.name)} (${row.progresiva})  |  Caño Ø ${calc.diamMm} mm en ${posLabel}  |  Bombeo: −${slopePct.toFixed(2)}% (−${(dropSideM * 100).toFixed(1)} cm)
     </text>
 
     <!-- Cotas horizontales de semianchos -->
@@ -8190,7 +8200,7 @@ function drawPlCrossSectionSvg(calc, row, halfW, slopePct, svgEl) {
     <line x1="${xZero.toFixed(1)}" y1="50" x2="${xZero.toFixed(1)}" y2="${botY + 20}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4,4" />
   `;
 
-  // Capas del Paquete Estructural (5 capas si pkgCm = 71, o bloque general)
+  // Capas del Paquete Estructural
   const useStd5 = Math.abs(calc.pkgCm - 71) < 0.5;
   const layersToDraw = useStd5
     ? PL_CS_STD_LAYERS.slice(1)
@@ -8211,12 +8221,12 @@ function drawPlCrossSectionSvg(calc, row, halfW, slopePct, svgEl) {
     html += `<polygon points="${ptsPoly}" fill="${lyr.color}" fill-opacity="0.22" stroke="${lyr.color}" stroke-width="1.2" />`;
 
     const yBotR = mapY(zAsfSide - dM);
-    const lblY = Math.max(yBotR, lastRightY + 18);
+    const lblY = Math.max(yBotR, lastRightY + 17);
     lastRightY = lblY;
     html += `
       <line x1="${xRight.toFixed(1)}" y1="${yBotR.toFixed(1)}" x2="${(xRight + 16).toFixed(1)}" y2="${lblY.toFixed(1)}" stroke="${lyr.color}" stroke-width="1" stroke-dasharray="2,2" />
-      <text x="${(xRight + 20).toFixed(1)}" y="${(lblY + 3).toFixed(1)}" text-anchor="start" fill="${lyr.color}" font-size="9.5" font-weight="bold">
-        −${lyr.depthCm}cm: Eje ${(zAsfEje - dM).toFixed(3)} | Borde ${(zAsfSide - dM).toFixed(3)}
+      <text x="${(xRight + 20).toFixed(1)}" y="${(lblY + 3).toFixed(1)}" text-anchor="start" fill="${lyr.color}" font-size="9.2" font-weight="bold">
+        −${lyr.depthCm}cm: Eje ${(zAsfEje - dM).toFixed(3)} | Cordón ${(zAsfSide - dM).toFixed(3)}
       </text>
     `;
     prevDepthM = dM;
@@ -8225,8 +8235,8 @@ function drawPlCrossSectionSvg(calc, row, halfW, slopePct, svgEl) {
   // Terreno Natural (línea verde horizontal de referencia)
   const yTn = mapY(zTn);
   html += `
-    <line x1="${(xLeft - 20).toFixed(1)}" y1="${yTn.toFixed(1)}" x2="${(xRight + 20).toFixed(1)}" y2="${yTn.toFixed(1)}" stroke="#10b981" stroke-width="2.6" stroke-dasharray="6,4" />
-    <text x="${(xLeft - 10).toFixed(1)}" y="${(yTn + 4).toFixed(1)}" text-anchor="end" fill="#34d399" font-size="10.5" font-weight="bold">
+    <line x1="${(xLeft - 24).toFixed(1)}" y1="${yTn.toFixed(1)}" x2="${(xRight + 24).toFixed(1)}" y2="${yTn.toFixed(1)}" stroke="#10b981" stroke-width="2.6" stroke-dasharray="6,4" />
+    <text x="${(xLeft - 12).toFixed(1)}" y="${(yTn + 4).toFixed(1)}" text-anchor="end" fill="#34d399" font-size="10.2" font-weight="bold">
       TN: ${zTn.toFixed(3)} m
     </text>
   `;
@@ -8239,20 +8249,20 @@ function drawPlCrossSectionSvg(calc, row, halfW, slopePct, svgEl) {
     <circle cx="${xRight.toFixed(1)}" cy="${mapY(zAsfSide).toFixed(1)}" r="4.5" fill="#f59e0b" />
 
     <text x="${(xLeft - 10).toFixed(1)}" y="${(mapY(zAsfSide) - 8).toFixed(1)}" text-anchor="end" fill="#fbbf24" font-size="10.2" font-weight="bold">
-      Borde Izq: ${zAsfSide.toFixed(3)} m
+      Cordón Izq: ${zAsfSide.toFixed(3)} m
     </text>
     <text x="${xZero.toFixed(1)}" y="${(mapY(zAsfEje) - 10).toFixed(1)}" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">
       Asfalto Eje: ${zAsfEje.toFixed(3)} m
     </text>
     <text x="${(xRight + 10).toFixed(1)}" y="${(mapY(zAsfSide) - 8).toFixed(1)}" text-anchor="start" fill="#fbbf24" font-size="10.2" font-weight="bold">
-      Borde Der: ${zAsfSide.toFixed(3)} m
+      Cordón Der: ${zAsfSide.toFixed(3)} m
     </text>
   `;
 
-  // Zanja, Cama y Caño Ø 1200 mm en el Eje
-  const trenchHalfW = diamExtM / 2 + 0.4;
-  const xTrL = mapX(-trenchHalfW);
-  const xTrR = mapX(trenchHalfW);
+  // Zanja, Cama y Caño Ø 1200 mm en la ubicación elegida (Cordón Derecho, Cordón Izquierdo o Eje)
+  const trenchHalfPx = Math.max(28, ((diamExtM / 2 + 0.35) / (2 * halfW)) * (padR - padL));
+  const xTrL = pipeXCenter - trenchHalfPx;
+  const xTrR = pipeXCenter + trenchHalfPx;
   const yLomo = mapY(row.lomoEntrada);
   const yBaseExt = mapY(row.baseExt);
   const yZanja = mapY(row.fondoZanja);
@@ -8263,55 +8273,64 @@ function drawPlCrossSectionSvg(calc, row, halfW, slopePct, svgEl) {
   const rxInt = Math.max(17, rxExt * (diamIntM / diamExtM));
   const ryInt = Math.max(17, ryExt * (diamIntM / diamExtM));
 
+  // Ubicar las cotas y tapadas del caño donde haya espacio libre según la posición del caño
+  const tapX = pipePos === 'left' ? xTrR + 14 : xTrL - 14;
+  const tapAlign = pipePos === 'left' ? 'start' : 'end';
+  const cotaX = pipePos === 'right' ? xTrR + 14 : pipePos === 'left' ? xTrL - 14 : xTrR + 14;
+  const cotaAlign = pipePos === 'left' ? 'end' : 'start';
+  const cotaBaseY = pipePos === 'right' ? Math.max(yLomo + 6, lastRightY + 24) : yLomo + 4;
+
   html += `
     <!-- Zanja y Cama de Asiento -->
-    <rect x="${xTrL.toFixed(1)}" y="${Math.min(yTn, yLomo).toFixed(1)}" width="${(xTrR - xTrL).toFixed(1)}" height="${Math.max(12, yZanja - Math.min(yTn, yLomo)).toFixed(1)}" fill="#0284c7" fill-opacity="0.14" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4,3" />
+    <rect x="${xTrL.toFixed(1)}" y="${Math.min(yTn, yLomo).toFixed(1)}" width="${(xTrR - xTrL).toFixed(1)}" height="${Math.max(12, yZanja - Math.min(yTn, yLomo)).toFixed(1)}" fill="#0284c7" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" />
     <rect x="${xTrL.toFixed(1)}" y="${yBaseExt.toFixed(1)}" width="${(xTrR - xTrL).toFixed(1)}" height="${Math.max(4, yZanja - yBaseExt).toFixed(1)}" fill="#eab308" fill-opacity="0.4" />
 
-    <!-- Caño Circular -->
-    <ellipse cx="${xZero.toFixed(1)}" cy="${yCenter.toFixed(1)}" rx="${rxExt.toFixed(1)}" ry="${ryExt.toFixed(1)}" fill="#94a3b8" stroke="#f8fafc" stroke-width="1.8" />
-    <ellipse cx="${xZero.toFixed(1)}" cy="${yCenter.toFixed(1)}" rx="${rxInt.toFixed(1)}" ry="${ryInt.toFixed(1)}" fill="#0b1324" stroke="#38bdf8" stroke-width="1.6" />
-    <text x="${xZero.toFixed(1)}" y="${(yCenter + 4).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">Ø ${calc.diamMm}</text>
+    <!-- Caño Circular en el Cordón o Eje -->
+    <ellipse cx="${pipeXCenter.toFixed(1)}" cy="${yCenter.toFixed(1)}" rx="${rxExt.toFixed(1)}" ry="${ryExt.toFixed(1)}" fill="#94a3b8" stroke="#f8fafc" stroke-width="1.8" />
+    <ellipse cx="${pipeXCenter.toFixed(1)}" cy="${yCenter.toFixed(1)}" rx="${rxInt.toFixed(1)}" ry="${ryInt.toFixed(1)}" fill="#0b1324" stroke="#38bdf8" stroke-width="1.6" />
+    <text x="${pipeXCenter.toFixed(1)}" y="${(yCenter + 4).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">Ø ${calc.diamMm}</text>
 
-    <!-- Panel lateral izquierdo del caño: Tapadas y Excavación -->
-    <text x="${(xTrL - 12).toFixed(1)}" y="${(yLomo + 4).toFixed(1)}" text-anchor="end" fill="${row.tapadaOk ? '#34d399' : '#f87171'}" font-size="10.2" font-weight="bold">
+    <!-- Etiquetas de Tapadas y Excavación -->
+    <text x="${tapX.toFixed(1)}" y="${(yLomo + 4).toFixed(1)}" text-anchor="${tapAlign}" fill="${row.tapadaOk ? '#34d399' : '#f87171'}" font-size="10.2" font-weight="bold">
       Tapada TN: ${row.tapadaTn.toFixed(2)} m (${(row.tapadaTn * 100).toFixed(1)} cm)
     </text>
-    <text x="${(xTrL - 12).toFixed(1)}" y="${(yLomo + 20).toFixed(1)}" text-anchor="end" fill="#38bdf8" font-size="9.8" font-weight="bold">
+    <text x="${tapX.toFixed(1)}" y="${(yLomo + 20).toFixed(1)}" text-anchor="${tapAlign}" fill="#38bdf8" font-size="9.8" font-weight="bold">
       Tap. Sub-ras: ${row.tapadaSub.toFixed(2)} m (${(row.tapadaSub * 100).toFixed(1)} cm)
     </text>
-    <text x="${(xTrL - 12).toFixed(1)}" y="${(yLomo + 36).toFixed(1)}" text-anchor="end" fill="#fbbf24" font-size="9.8" font-weight="bold">
+    <text x="${tapX.toFixed(1)}" y="${(yLomo + 36).toFixed(1)}" text-anchor="${tapAlign}" fill="#fbbf24" font-size="9.8" font-weight="bold">
       Tap. Asfalto: ${row.tapadaAsf.toFixed(2)} m (${(row.tapadaAsf * 100).toFixed(1)} cm)
     </text>
-    <text x="${(xTrL - 12).toFixed(1)}" y="${(yZanja - 2).toFixed(1)}" text-anchor="end" fill="#f87171" font-size="10" font-weight="bold">
+    <text x="${tapX.toFixed(1)}" y="${(yZanja - 2).toFixed(1)}" text-anchor="${tapAlign}" fill="#f87171" font-size="10" font-weight="bold">
       Excav. TN→Zanja: −${row.excavTnZanja.toFixed(3)} m
     </text>
 
-    <!-- Panel lateral derecho del caño: Cotas de Lomo, Solera y Fondo Zanja -->
-    <text x="${(xTrR + 12).toFixed(1)}" y="${(yLomo + 4).toFixed(1)}" text-anchor="start" fill="#38bdf8" font-size="10" font-weight="bold">
+    <!-- Cotas de Lomo, Solera y Fondo Zanja -->
+    <text x="${cotaX.toFixed(1)}" y="${cotaBaseY.toFixed(1)}" text-anchor="${cotaAlign}" fill="#38bdf8" font-size="10" font-weight="bold">
       Lomo Ext: ${row.lomoEntrada.toFixed(3)} m
     </text>
-    <text x="${(xTrR + 12).toFixed(1)}" y="${(yCenter + 4).toFixed(1)}" text-anchor="start" fill="#f59e0b" font-size="10.2" font-weight="bold">
+    <text x="${cotaX.toFixed(1)}" y="${(cotaBaseY + 17).toFixed(1)}" text-anchor="${cotaAlign}" fill="#f59e0b" font-size="10.2" font-weight="bold">
       Solera Caño: ${row.soleraSalida.toFixed(3)} m
     </text>
-    <text x="${(xTrR + 12).toFixed(1)}" y="${(yZanja + 2).toFixed(1)}" text-anchor="start" fill="#34d399" font-size="9.8" font-weight="bold">
-      Fondo Zanja (cama ${calc.beddingCm}cm): ${row.fondoZanja.toFixed(3)} m
+    <text x="${cotaX.toFixed(1)}" y="${(cotaBaseY + 34).toFixed(1)}" text-anchor="${cotaAlign}" fill="#34d399" font-size="9.8" font-weight="bold">
+      Fondo Zanja: ${row.fondoZanja.toFixed(3)} m
     </text>
 
     <!-- Pie de gráfico -->
-    <text x="${xLeft.toFixed(1)}" y="${botY + 38}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="bold">Borde Izq. (−${halfW.toFixed(2)} m)</text>
+    <text x="${xLeft.toFixed(1)}" y="${botY + 38}" text-anchor="middle" fill="${pipePos === 'left' ? '#38bdf8' : '#cbd5e1'}" font-size="10" font-weight="bold">Cordón Izq. (−${halfW.toFixed(2)} m)${pipePos === 'left' ? ' • CAÑO' : ''}</text>
     <text x="${xZero.toFixed(1)}" y="${botY + 38}" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="bold">EJE CENTRAL (0.00 m)</text>
-    <text x="${xRight.toFixed(1)}" y="${botY + 38}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="bold">Borde Der. (+${halfW.toFixed(2)} m)</text>
+    <text x="${xRight.toFixed(1)}" y="${botY + 38}" text-anchor="middle" fill="${pipePos === 'right' ? '#38bdf8' : '#cbd5e1'}" font-size="10" font-weight="bold">Cordón Der. (+${halfW.toFixed(2)} m)${pipePos === 'right' ? ' • CAÑO' : ''}</text>
   `;
 
   svg.innerHTML = html;
 }
 
-function renderPlCrossSectionTable(calc, row, halfW, slopePct, container) {
+function renderPlCrossSectionTable(calc, row, halfW, slopePct, container, pipePosArg) {
   if (!calc || !row || !container) return;
+  const pipePos = pipePosArg || (document.getElementById('plCsPipePos') ? document.getElementById('plCsPipePos').value : 'right');
+  const isSidePipe = pipePos === 'right' || pipePos === 'left';
   const dropSideM = halfW * (slopePct / 100);
-  const zAsfEje = row.asfalto;
-  const zAsfSide = zAsfEje - dropSideM;
+  const zAsfSide = isSidePipe ? row.asfalto : row.asfalto - dropSideM;
+  const zAsfEje = isSidePipe ? row.asfalto + dropSideM : row.asfalto;
 
   const useStd5 = Math.abs(calc.pkgCm - 71) < 0.5;
   const layers = useStd5
@@ -10541,6 +10560,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('plCsSelectChamber').addEventListener('change', renderPlSelectedCrossSection);
   document.getElementById('plCsHalfWidth').addEventListener('input', renderPlSelectedCrossSection);
   document.getElementById('plCsCrossSlopePct').addEventListener('input', renderPlSelectedCrossSection);
+  document.getElementById('plCsPipePos').addEventListener('change', renderPlSelectedCrossSection);
   document.getElementById('btnPlCsPrev').addEventListener('click', () => {
     const sel = document.getElementById('plCsSelectChamber');
     const cur = parseInt(sel.value, 10) || 0;

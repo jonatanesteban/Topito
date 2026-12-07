@@ -7743,6 +7743,7 @@ function calculatePipeLine() {
 
   drawPlProfileSvg(plState.computedRecord, document.getElementById('plProfileSvg'));
   renderPlDetailTable(plState.computedRecord, document.getElementById('plTableContainer'));
+  renderPlTramoDepths(plState.computedRecord);
   renderProcedureSteps(plState.computedRecord, document.getElementById('plProcedureStepsContainer'));
   refreshPlCrossSectionUI();
   refreshPlStakesUI();
@@ -7750,6 +7751,103 @@ function calculatePipeLine() {
   if (obsArea && !obsArea.dataset.userEdited) {
     obsArea.value = buildPlAutoObservations(plState.computedRecord);
   }
+}
+
+function renderPlTramoDepths(calc) {
+  const sumEl = document.getElementById('plTramoDepthsSummary');
+  const boxEl = document.getElementById('plTramoDepthsContainer');
+  if (!boxEl || !calc || !calc.rows || calc.rows.length < 2) return;
+
+  const rows = calc.rows;
+  let totalLen = 0;
+  let weightedSum = 0;
+  let minDepth = Infinity;
+  let maxDepth = -Infinity;
+  let minWhere = '';
+  let maxWhere = '';
+
+  rows.forEach((r) => {
+    if (r.excavacion < minDepth) {
+      minDepth = r.excavacion;
+      minWhere = r.name;
+    }
+    if (r.excavacion > maxDepth) {
+      maxDepth = r.excavacion;
+      maxWhere = r.name;
+    }
+  });
+
+  const tramos = [];
+  for (let i = 1; i < rows.length; i++) {
+    const a = rows[i - 1];
+    const b = rows[i];
+    const len = b.distSeg;
+    const dIni = a.excavacion;
+    const dFin = b.excavacion;
+    const dProm = (dIni + dFin) / 2;
+    const dMax = Math.max(dIni, dFin);
+    const bajada = Math.abs(a.soleraSalida - b.soleraEntrada);
+    totalLen += len;
+    weightedSum += dProm * len;
+    tramos.push({
+      idx: i,
+      label: `Tramo ${i}: ${a.name} → ${b.name}`,
+      len,
+      dIni,
+      dFin,
+      dProm,
+      dMax,
+      tapIni: a.tapadaTn,
+      tapFin: b.tapadaTn,
+      bajada,
+    });
+  }
+
+  const avgTotal = totalLen > 0 ? weightedSum / totalLen : 0;
+
+  if (sumEl) {
+    sumEl.innerHTML = `
+      <strong>⛏️ Resumen de Excavación Total (${totalLen.toFixed(2)} m):</strong> &nbsp;
+      Mínima: <strong style="color:#34d399;">${minDepth.toFixed(2)} m</strong> (${escapeHtml(minWhere)}) &nbsp;|&nbsp;
+      Promedio de Obra: <strong style="color:#38bdf8;">${avgTotal.toFixed(2)} m</strong> &nbsp;|&nbsp;
+      Máxima: <strong style="color:#f87171;">${maxDepth.toFixed(2)} m</strong> (${escapeHtml(maxWhere)})
+    `;
+  }
+
+  boxEl.innerHTML = `
+    <table class="records-table" style="font-size:0.84rem;">
+      <thead>
+        <tr>
+          <th>Tramo entre Cámaras</th>
+          <th>Largo [m]</th>
+          <th>Prof. Inicio<br/><small>(TN → Zanja)</small></th>
+          <th>Prof. Final<br/><small>(TN → Zanja)</small></th>
+          <th>Prof. Promedio<br/><small>del Tramo</small></th>
+          <th>Prof. Máxima<br/><small>del Tramo</small></th>
+          <th>Prof. al Lomo<br/><small>(Tapada TN)</small></th>
+          <th>Bajada Caño<br/><small>(ΔZ)</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${tramos
+          .map(
+            (t) => `
+          <tr>
+            <td><strong>${escapeHtml(t.label)}</strong></td>
+            <td>${t.len.toFixed(2)} m</td>
+            <td><strong>${t.dIni.toFixed(2)} m</strong></td>
+            <td><strong>${t.dFin.toFixed(2)} m</strong></td>
+            <td><span class="pl-lomo">${t.dProm.toFixed(2)} m</span></td>
+            <td><span class="pl-excav">${t.dMax.toFixed(2)} m</span></td>
+            <td>${t.tapIni.toFixed(2)} m → ${t.tapFin.toFixed(2)} m</td>
+            <td>−${(t.bajada * 100).toFixed(1)} cm</td>
+          </tr>
+        `
+          )
+          .join('')}
+      </tbody>
+    </table>
+  `;
 }
 
 function drawPlProfileSvg(calc, svgEl) {

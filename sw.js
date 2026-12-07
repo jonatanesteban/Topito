@@ -1,4 +1,4 @@
-const CACHE_NAME = 'topito-offline-v2';
+const CACHE_NAME = 'topito-offline-v3';
 const ASSETS = [
   './',
   './index.html',

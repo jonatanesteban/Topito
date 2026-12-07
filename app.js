@@ -9911,6 +9911,13 @@ function formatSubirBajarHtml(diffMeters, isVsPf = false) {
   }
 }
 
+function parseDecimalField(raw) {
+  if (raw === undefined || raw === null) return NaN;
+  const normalized = String(raw).trim().replace(',', '.');
+  if (normalized === '' || normalized === '.' || normalized === '-' || normalized === '-.') return NaN;
+  return parseFloat(normalized);
+}
+
 function renderLevelingTable() {
   if (!activeLevelingCalc) return;
   const calc = activeLevelingCalc;
@@ -9940,9 +9947,9 @@ function renderLevelingTable() {
           .map((row, idx) => {
             const lectMiraProy = pv - row.cota;
             const rawTerr = lvl.lecturasTerreno[idx];
-            const hasTerr = rawTerr !== undefined && rawTerr !== '' && !isNaN(parseFloat(rawTerr));
-            const lectTerr = hasTerr ? parseFloat(rawTerr) : null;
-            const cotaTerr = hasTerr ? pv - lectTerr : null;
+            const parsedTerr = parseDecimalField(rawTerr);
+            const hasTerr = !isNaN(parsedTerr);
+            const cotaTerr = hasTerr ? pv - parsedTerr : null;
             // Si cargó lectura de terreno: Subir/Bajar = Cota Calculada - Cota Terreno.
             // Si aún no cargó lectura de terreno: muestra cuánto sube o baja la Cota Calculada respecto al Punto Fijo (o cota de arranque).
             const diff = hasTerr ? row.cota - cotaTerr : row.cota - pf;
@@ -9957,15 +9964,16 @@ function renderLevelingTable() {
                 <td><strong>${lectMiraProy.toFixed(3)} m</strong></td>
                 <td>
                   <input
-                    type="number"
-                    step="any"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
                     class="table-input"
                     data-terr-idx="${idx}"
                     placeholder="Ej: ${lectMiraProy.toFixed(3)}"
-                    value="${hasTerr ? rawTerr : ''}"
+                    value="${rawTerr !== undefined ? escapeHtml(String(rawTerr)) : ''}"
                   />
                 </td>
-                <td>${hasTerr ? `<strong>${cotaTerr.toFixed(3)} m</strong>` : '<span class="muted">—</span>'}</td>
+                <td id="cellCotaTerr_${idx}">${hasTerr ? `<strong>${cotaTerr.toFixed(3)} m</strong>` : '<span class="muted">—</span>'}</td>
                 <td id="cellMove_${idx}">${formatSubirBajarHtml(diff, !hasTerr)}</td>
               </tr>
             `;
@@ -9977,17 +9985,28 @@ function renderLevelingTable() {
 
   wrapper.querySelectorAll('[data-terr-idx]').forEach((inp) => {
     inp.addEventListener('input', (e) => {
-      const idx = e.target.getAttribute('data-terr-idx');
-      lvl.lecturasTerreno[idx] = e.target.value.trim();
+      const idx = parseInt(e.target.getAttribute('data-terr-idx'), 10);
+      const rawVal = e.target.value;
+      lvl.lecturasTerreno[idx] = rawVal.trim();
       syncLevelingToStorage(calc);
-      renderLevelingTable();
-      // Restaurar foco en el input editado
-      const restored = wrapper.querySelector(`[data-terr-idx="${idx}"]`);
-      if (restored) {
-        restored.focus();
-        const val = restored.value;
-        restored.value = '';
-        restored.value = val;
+
+      // Actualizar SOLO las celdas calculadas de esta fila (sin destruir el input ni bloquear coma/punto)
+      const row = calc.progresivas[idx];
+      if (!row) return;
+      const curPf = lvl.puntoFijo;
+      const curPv = lvl.planoVisual;
+      const parsed = parseDecimalField(rawVal);
+      const hasVal = !isNaN(parsed);
+      const cotaT = hasVal ? curPv - parsed : null;
+      const diff = hasVal ? row.cota - cotaT : row.cota - curPf;
+
+      const cotaCell = document.getElementById(`cellCotaTerr_${idx}`);
+      const moveCell = document.getElementById(`cellMove_${idx}`);
+      if (cotaCell) {
+        cotaCell.innerHTML = hasVal ? `<strong>${cotaT.toFixed(3)} m</strong>` : '<span class="muted">—</span>';
+      }
+      if (moveCell) {
+        moveCell.innerHTML = formatSubirBajarHtml(diff, !hasVal);
       }
     });
   });
@@ -10008,8 +10027,9 @@ function generateLevelingPdf() {
     .map((row, idx) => {
       const lectMiraProy = pv - row.cota;
       const rawTerr = lvl.lecturasTerreno[idx];
-      const hasTerr = rawTerr !== undefined && rawTerr !== '' && !isNaN(parseFloat(rawTerr));
-      const lectTerr = hasTerr ? parseFloat(rawTerr) : null;
+      const lectTerrVal = parseDecimalField(rawTerr);
+      const hasTerr = !isNaN(lectTerrVal);
+      const lectTerr = hasTerr ? lectTerrVal : null;
       const cotaTerr = hasTerr ? pv - lectTerr : null;
       const diff = hasTerr ? row.cota - cotaTerr : row.cota - pf;
       const cm = diff * 100;

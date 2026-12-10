@@ -1,9 +1,12 @@
-const CACHE_NAME = 'topito-offline-v3';
+const CACHE_NAME = 'topito-offline-v10';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './pl-depths.js',
+  './txt-sublayers.js',
+  './simple-profile.js',
   './manifest.json',
   './topito-icon.svg',
   './topito.ico'

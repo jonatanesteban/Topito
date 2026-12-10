@@ -287,6 +287,22 @@
           </div>
           <span class="task-arrow">Abrir →</span>
         </div>
+
+        <!-- Tarea 12: Perfil Transversal Simple (Relleno, Eje y Pies de Talud Izq / Der) -->
+        <div class="task-card" id="taskSimpleProfile">
+          <div class="task-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="2 18 5 11 12 9 19 11 22 18" stroke="#f59e0b" stroke-width="2.2" />
+              <line x1="2" y1="18" x2="22" y2="18" stroke="#10b981" stroke-dasharray="2,2" />
+              <line x1="12" y1="5" x2="12" y2="20" stroke="#38bdf8" stroke-dasharray="2,2" />
+            </svg>
+          </div>
+          <div class="task-info">
+            <h4>Perfil Transversal Simple (Relleno, Eje y Taludes Izq/Der)</h4>
+            <p>Cargá directamente las medidas de campo del lado izquierdo, eje y lado derecho (inicio, pie de talud y ancho total de relleno) para obtener el dibujo acotado, pendientes, área (m²), volumen (m³) y PDF.</p>
+          </div>
+          <span class="task-arrow">Abrir →</span>
+        </div>
       </div>
 
       <!-- Resumen de cálculos guardados en la carpeta -->
@@ -2134,6 +2150,58 @@
             </button>
           </div>
 
+          <!-- Subdividir una Capa en Subcapas / Tongadas de Trabajo (Ej: Sub-rasante 30 cm -> 10 cm + 20 cm) -->
+          <div class="interp-box" style="padding:0.9rem; margin-bottom:0.95rem; border-color:rgba(16, 185, 129, 0.5); background:rgba(16, 185, 129, 0.06);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.55rem;">
+              <h4 style="margin:0; font-size:0.94rem; color:#34d399;">🧱 Trabajar una Capa en Subcapas / Tongadas (Ej: Sub-rasante 30 cm → 10 cm + 20 cm)</h4>
+              <span class="badge" id="txtSubLayerStatusBadge">Sub-rasante: 10 + 20 = 30 cm</span>
+            </div>
+            <p class="muted" style="font-size:0.8rem; margin-bottom:0.65rem;">
+              Elegí en qué capa del paquete vas a trabajar y en cuántas subcapas la dividís. Genera automáticamente las cotas exactas y los archivos <code>.TXT</code> de cada subcapa manteniendo <strong>Norte y Este</strong> intactos.
+            </p>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:0.6rem; margin-bottom:0.65rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="txtSubLayerTarget">Capa a Subdividir</label>
+                <select id="txtSubLayerTarget" class="select-input"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="txtSubLayerOrder">Sentido de las Subcapas</label>
+                <select id="txtSubLayerOrder" class="select-input">
+                  <option value="bottom-up" selected>▲ De abajo hacia arriba (construcción)</option>
+                  <option value="top-down">▼ De arriba hacia abajo (excavación)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="txtSubLayerSplits">Espesores de Subcapas [cm] <small class="muted">(ej: 10, 20)</small></label>
+                <input type="text" id="txtSubLayerSplits" value="10, 20" placeholder="Ej: 10, 20 ó 15, 15" />
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem; align-items:center;">
+              <span class="muted" style="font-size:0.78rem;">Presets rápidos:</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-sub-preset="10, 20">10 + 20 cm</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sub-preset="15, 15">15 + 15 cm</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sub-preset="10, 10, 10">10 + 10 + 10 cm</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sub-preset="20, 10">20 + 10 cm</button>
+            </div>
+
+            <div class="profile-preview" style="padding:0.45rem; margin-bottom:0.75rem;">
+              <svg id="txtSubLayerSvg" viewBox="0 0 540 165" width="100%" height="165"></svg>
+            </div>
+
+            <div id="txtSubLayerDownloadsContainer" style="display:flex; flex-direction:column; gap:0.45rem; margin-bottom:0.7rem;"></div>
+
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="btnTxtDownloadAllSubLayers" disabled>
+                📦 Descargar TODOS los .TXT de estas Subcapas
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnTxtExportSubLayersCsv" disabled>
+                📊 Excel / CSV de Subcapas
+              </button>
+            </div>
+          </div>
+
           <!-- Gráfico Guía Sencillo de Niveles y Cotas del Paquete para no equivocarse -->
           <div
             style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
@@ -2483,7 +2551,7 @@
             <h3 style="margin-bottom:0.15rem;">🕳️ 1. Configuración del Colector (Caño Ø 1200 mm / Paquete / Tapada
               Inicial)</h3>
             <p class="muted" style="font-size:0.84rem;">
-              Ya viene precargado tu colector completo de <strong>9 Cámaras por el CORDÓN (bombeo −2.67%, caída −16 cm): Cám. 1 (0+460.11) a Cám. 9 (0+824.00 — 363.89 m)</strong> con caño <strong>Ø 1200 mm</strong>, tapada inicial de <strong>60 cm desde TN</strong> y pendiente <strong>0.15%</strong>.
+              Ya viene precargado tu colector completo de <strong>9 Cámaras por el CORDÓN (bombeo −2.67%, caída −16 cm): Cám. 1 (0+460.11) a Cám. 9 (0+824.00 — 363.89 m)</strong> con caño <strong>Ø 1200 mm</strong>, tapada inicial de <strong>30 cm desde TN</strong> y pendiente <strong>0.15%</strong>.
             </p>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="btnPlResetDefault">
@@ -2515,7 +2583,7 @@
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="plBeddingCm">Cama de Asiento [cm]</label>
-            <input type="number" id="plBeddingCm" step="any" min="0" value="15" />
+            <input type="number" id="plBeddingCm" step="any" min="0" value="0" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="plPkgCm">Paquete Estructural [cm]</label>
@@ -2526,7 +2594,7 @@
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:0.75rem;">
           <div class="form-group" style="margin-bottom:0;">
             <label for="plInitTapadaCm">Tapada Inicial en Cámara 1 [cm]</label>
-            <input type="number" id="plInitTapadaCm" step="any" min="0" value="60" />
+            <input type="number" id="plInitTapadaCm" step="any" min="0" value="30" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="plTapadaRef">Tapada Inicial medida desde:</label>
@@ -2545,7 +2613,7 @@
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="plMinTapadaCm">Alerta Tapada Mín. desde TN [cm]</label>
-            <input type="number" id="plMinTapadaCm" step="any" min="0" value="60" />
+            <input type="number" id="plMinTapadaCm" step="any" min="0" value="30" />
           </div>
         </div>
       </div>
@@ -2618,6 +2686,14 @@
             <p class="muted" style="font-size:0.84rem;">
               Muestra a qué profundidad queda cada trayecto de caño entre cámara y cámara (medido desde el Terreno Natural hasta el <strong>Fondo de Zanja</strong> con cama de asiento incluida, y también hasta el <strong>Lomo del Caño</strong>).
             </p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportPlDepthsPdf">
+              📄 PDF Profundidades y Cotas
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportPlDepthsCsv">
+              📥 Excel / CSV Profundidades
+            </button>
           </div>
         </div>
         <div id="plTramoDepthsSummary" class="puntual-result" style="margin-bottom:0.85rem; font-size:0.9rem;"></div>
@@ -2873,6 +2949,146 @@
         <div id="plHistoryTable"></div>
       </div>
     </section>
+
+    <!-- ==================== VISTA 14: PERFIL TRANSVERSAL SIMPLE (RELLENO Y TALUDES IZQ / EJE / DER) ==================== -->
+    <section id="view-simple-profile" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn-back" id="btnBackToFolderFromSimpleProf">← Volver al Submenú de la Carpeta</button>
+          <h2>Perfil Transversal Simple — Relleno, Eje y Pies de Talud</h2>
+          <p class="muted">Carpeta activa: <strong id="simpleProfFolderBadge"></strong></p>
+        </div>
+      </div>
+
+      <!-- Datos de Entrada en 3 Bloques: Izquierdo / Eje / Derecho -->
+      <div class="card" style="margin-bottom:1.25rem; border-color:rgba(245, 158, 11, 0.45);">
+        <div class="saved-header" style="margin-bottom:0.85rem;">
+          <div>
+            <h3 style="margin-bottom:0.15rem;">📐 Medidas de Campo del Perfil (Izquierda · Eje · Derecha)</h3>
+            <p class="muted" style="font-size:0.84rem;">
+              Viene precargado con tus datos reales (ancho relleno <strong>13.5484 m</strong>, eje <strong>273.284 m</strong>, talud izq. <strong>1.14 m</strong> y talud der. <strong>1.15 m</strong>). Podés editar cualquier número (con punto o coma) y se actualiza en vivo.
+            </p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSimpleProfLoadHalf">
+              📋 Cargar Medio Perfil (275.589 → 276.079)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSimpleProfReset">
+              ↩️ Perfil Completo (13.55 m)
+            </button>
+          </div>
+        </div>
+
+        <!-- Datos generales -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="spSimMode">Tipo de Perfil</label>
+            <select id="spSimMode" class="select-input">
+              <option value="full">Perfil Completo (Izq + Eje + Der)</option>
+              <option value="half-left" selected>Medio Perfil Izquierdo (Pie → Inicio → Eje)</option>
+              <option value="half-right">Medio Perfil Derecho (Eje → Inicio → Pie)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="spSimLabel">Nombre / Progresiva del Perfil</label>
+            <input type="text" id="spSimLabel" value="Medio Perfil Transversal" />
+          </div>
+          <div class="form-group" id="groupSpSimTotalWidth" style="margin-bottom:0;">
+            <label for="spSimTotalWidth">Ancho Total Inicio a Inicio [m]</label>
+            <input type="text" inputmode="decimal" id="spSimTotalWidth" value="13.5484" />
+          </div>
+        </div>
+
+        <!-- 3 Columnas: Izquierdo / Eje / Derecho -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap:0.85rem;">
+          <!-- Lado Izquierdo -->
+          <div class="interp-box" id="boxSpSimLeft" style="padding:0.85rem; margin:0; border-color:rgba(56, 189, 248, 0.45);">
+            <h4 style="margin-bottom:0.6rem; color:#38bdf8;">⬅️ Lado Izquierdo</h4>
+            <div class="form-group">
+              <label for="spSimLeftHalfW">Dist. Eje → Inicio Izq. [m]</label>
+              <input type="text" inputmode="decimal" id="spSimLeftHalfW" value="5.10" />
+            </div>
+            <div class="form-group">
+              <label for="spSimLeftStartZ">Altura Inicio / Borde Izq. [m]</label>
+              <input type="text" inputmode="decimal" id="spSimLeftStartZ" value="275.868" />
+            </div>
+            <div class="form-group">
+              <label for="spSimLeftTaludD">Dist. Inicio → Pie Talud Izq. [m]</label>
+              <input type="text" inputmode="decimal" id="spSimLeftTaludD" value="1.00" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="spSimLeftPieZ">Altura Pie de Talud Izq. [m]</label>
+              <input type="text" inputmode="decimal" id="spSimLeftPieZ" value="275.589" />
+            </div>
+          </div>
+
+          <!-- Eje Central -->
+          <div class="interp-box" id="boxSpSimEje" style="padding:0.85rem; margin:0; border-color:rgba(245, 158, 11, 0.55);">
+            <h4 style="margin-bottom:0.6rem; color:#f59e0b;">🎯 Eje Central (0.00 m)</h4>
+            <div class="form-group">
+              <label for="spSimEjeZ">Altura / Cota en el Eje [m]</label>
+              <input type="text" inputmode="decimal" id="spSimEjeZ" value="276.079" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="spSimEjeTnZ">Cota Terreno Natural en Eje [m] <small class="muted">(opcional)</small></label>
+              <input type="text" inputmode="decimal" id="spSimEjeTnZ" value="" placeholder="Vacío = horizontal desde Pie" />
+            </div>
+            <p class="muted" style="font-size:0.78rem; margin-top:0.65rem;">
+              💡 En medio perfil, si dejás vacío el TN en Eje, la base se traza horizontal desde el <strong>Pie de Talud</strong>.
+            </p>
+          </div>
+
+          <!-- Lado Derecho -->
+          <div class="interp-box" id="boxSpSimRight" style="padding:0.85rem; margin:0; border-color:rgba(16, 185, 129, 0.45);">
+            <h4 style="margin-bottom:0.6rem; color:#34d399;">➡️ Lado Derecho</h4>
+            <div class="form-group">
+              <label for="spSimRightHalfW">Dist. Eje → Inicio Der. [m]</label>
+              <input type="text" inputmode="decimal" id="spSimRightHalfW" value="6.7742" />
+            </div>
+            <div class="form-group">
+              <label for="spSimRightStartZ">Altura Inicio / Borde Der. [m]</label>
+              <input type="text" inputmode="decimal" id="spSimRightStartZ" value="273.242" />
+            </div>
+            <div class="form-group">
+              <label for="spSimRightTaludD">Dist. Inicio → Pie Talud Der. [m]</label>
+              <input type="text" inputmode="decimal" id="spSimRightTaludD" value="1.15" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="spSimRightPieZ">Altura Pie de Talud Der. [m]</label>
+              <input type="text" inputmode="decimal" id="spSimRightPieZ" value="273.190" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico Acotado + Tabla + Exportaciones -->
+      <div class="card procedure-card" style="margin-bottom:1.25rem;">
+        <div class="saved-header" style="margin-bottom:0.85rem;">
+          <div>
+            <h3>📊 Perfil Transversal Acotado</h3>
+            <p class="muted" style="font-size:0.84rem;">Dibujo limpio del perfil con las alturas y distancias de ambos lados y tabla de los 5 puntos.</p>
+          </div>
+          <div class="saved-header-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSimpleProfPdf">
+              📄 Descargar PDF del Perfil
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSimpleProfCsv">
+              📥 Exportar Excel / CSV
+            </button>
+            <button type="button" class="btn btn-success btn-sm" id="btnSimpleProfSave">
+              💾 Guardar en Carpeta
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-preview" style="padding:0.75rem; margin-bottom:1rem; overflow-x:auto;">
+          <svg id="spSimpleSvg" viewBox="0 0 980 400" width="100%" height="400" style="min-width:740px;"></svg>
+        </div>
+
+        <h4 style="margin-bottom:0.55rem; color:var(--primary);">Planilla de los 5 Puntos del Perfil</h4>
+        <div id="spSimpleTableContainer" class="records-table-wrapper"></div>
+      </div>
+    </section>
   </main>
 
   <!-- ==================== MODAL: VER FICHA COMPLETA GUARDADA ==================== -->
@@ -2961,6 +3177,9 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="pl-depths.js"></script>
+  <script src="txt-sublayers.js"></script>
+  <script src="simple-profile.js"></script>
   <script>
     (function () {
       // Modo Vista Celular / Campo (manual o automático en pantallas chicas)
